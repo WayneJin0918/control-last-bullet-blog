@@ -78,7 +78,7 @@
       <section id="why-control">
         <h2>2. Why conditioned video models stall on control</h2>
 
-        <p>Standard action-conditioned video models optimize a <strong>visual quality loss</strong> (pixel or latent velocity). Control is supervised only implicitly: a low-capacity action vector competes against millions of redundant visual pixels (backgrounds, shadows, textures), so the visual gradient swamps it. Adding auxiliary control supervision—spatial end-effector maps, gripper-region loss weighting, and motion-free captions (Figure 1)—helps, but only patches a visual objective rather than aligning control natively.</p>
+        <p>Standard action-conditioned video models optimize a <strong>visual quality loss</strong> (pixel or latent velocity). Control is supervised only implicitly: a low-capacity control signal competes against millions of redundant visual pixels (backgrounds, shadows, textures), so the visual gradient swamps it. Adding auxiliary control supervision—such as spatial trajectory maps, weighted contact regions, and motion-free captions (Figure 1)—helps, yet only patches a visual objective rather than aligning control natively.</p>
 
         <ul class="failure-list">
           <li class="on">
@@ -105,17 +105,17 @@
 
         <figure class="poster" id="fig-eef">
           <img src="assets/images/fig_control.png" alt="Spatial end-effector conditioning showing projected hand paths, heatmaps, and gripper aperture alignment across frames.">
-          <figcaption><strong>Figure 1.</strong> Auxiliary control supervision in <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a>: projected spatial end-effector heatmaps, gripper aperture, and motion-free captions. Helpful, yet still fighting the visual prior.</figcaption>
+          <figcaption><strong>Figure 1.</strong> Patching an implicit visual loss with explicit spatial trajectory projections and motion-free captions (illustrated from <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a>). Helpful, yet still fighting the underlying video prior.</figcaption>
         </figure>
 
-        <p>Two diagnostics expose this boundary cleanly (Figure 2). Under fixed optimizer updates, expanding synthetic pretraining windows from 10k to 982k monotonically lowers held-out action loss by 70%—confirming real value for visual pretraining diversity. Yet once we distill 40-step teachers into fast 8-step students, counterfactual true-vs-stationary action contrast drops to +0.054 dB, an order of magnitude below the +0.50 dB gate.</p>
+        <p>Across embodied video models, this creates a sharp empirical split (Figure 2). Synthetic video pools scale cleanly for <strong>visual pretraining diversity</strong>—more distinct trajectories steadily reduce held-out prediction error. Yet once multi-step teachers are distilled into fast few-step generators for interactive throughput, measurable counterfactual control collapses well below reliable thresholds.</p>
 
         <figure class="poster" id="fig-scale-control">
           <svg id="svg-scale-control" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual-panel chart showing pretraining diversity monotonically lowers held-out action loss while few-step distilled students fall far short of the 0.5 dB counterfactual control gate"></svg>
-          <figcaption><strong>Figure 2.</strong> Hover points and bars for details. <strong>Left:</strong> Pretraining diversity scales cleanly (−70% held-out action loss). <strong>Right:</strong> Few-step distillation collapses counterfactual action response.</figcaption>
+          <figcaption><strong>Figure 2.</strong> Empirical split (data from <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a>; hover points/bars). <strong>Left:</strong> Visual pretraining diversity scales cleanly (−70% held-out loss). <strong>Right:</strong> Few-step distillation collapses counterfactual action response.</figcaption>
         </figure>
 
-        <p>Closed-loop RoboTwin policy fine-tuning (Figure 3) hits the same wall: replacing 20% of simulator head views improves clean Elo (+52) and 60% peaks randomized Elo (+223), but pushing higher steadily erodes clean execution (−101 at 60%, −128 at 80%). Conditioned video shines as visual augmentation (Figure 4), not as a verifiable physics simulator.</p>
+        <p>The same ceiling appears in downstream closed-loop fine-tuning (Figure 3): low-to-moderate synthetic quotas boost visual generalization and domain-randomized robustness, while displacing too many grounded physics demonstrations erodes clean precision. Conditioned video excels as a <strong>visual prior and augmentation engine</strong> (Figure 4), not as a verifiable simulator.</p>
 
         <figure class="poster" id="fig-sft-dose">
           <svg id="svg-sft-dose" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grouped bar chart of closed-loop RoboTwin SFT Elo gains across 20%, 40%, 60%, and 80% synthetic head view quotas"></svg>
