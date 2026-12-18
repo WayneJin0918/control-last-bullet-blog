@@ -88,30 +88,30 @@
 
         <ul class="failure-list">
           <li class="on">
-            <span class="k">01 · Prior Override</span>
+            <span class="k">01 · Implicit Loss</span>
+            <span class="v">Visual quality losses drown out low-capacity control signals</span>
+            <p class="why">Standard action-conditioned video models are trained purely with visual reconstruction or velocity losses—supervising control only implicitly rather than aligning it explicitly. Because a low-dimensional control signal has tiny capacity compared to high-dimensional visual redundancy (backgrounds, lighting, textures), the visual loss easily overwhelms the control gradient. Adding auxiliary control supervision—as we did in Echo-RoboWorld—helps, yet remains a patch on a visual objective rather than a fundamental fix.</p>
+          </li>
+          <li>
+            <span class="k">02 · Prior Override</span>
             <span class="v">Probabilistic completion fights deterministic execution</span>
             <p class="why">A video model fits \(p(v_{1:T}\mid v_0, c)\) over natural video manifolds. Its strongest instinct is to hallucinate the most plausible continuation—so when a command asks the arm to halt mid-grasp, reverse, or alter contact timing, visual and language priors routinely override the control signal.</p>
           </li>
           <li>
-            <span class="k">02 · Speed Decay</span>
+            <span class="k">03 · Speed Decay</span>
             <span class="v">Distillation preserves visual polish while quietly dropping control</span>
             <p class="why">Making a video world model fast enough to run at data-platform scale requires sparse attention and few-step distillation. Under compression, textures and backgrounds survive easily, while subtle action responsiveness and contact timing are the first signals discarded.</p>
           </li>
           <li>
-            <span class="k">03 · Pixel–Physics</span>
-            <span class="v">Pixel losses reward static backgrounds, not contact mechanics</span>
-            <p class="why">Whole-frame velocity or reconstruction losses do not enforce rigid-body non-penetration, friction cones, or deformable tension. A gripper can look visually close to an object while the physical grasp remains completely ambiguous under single-view occlusion.</p>
-          </li>
-          <li>
             <span class="k">04 · Unverified</span>
-            <span class="v">A generated video never certifies whether the task succeeded</span>
-            <p class="why">Even when source actions are preserved exactly, a video generator renders an imagined visual rollout rather than executing a physics state machine. Task success remains structurally unknown unless an external solver or real robot verifies it.</p>
+            <span class="v">Pixel losses never certify contact physics or task success</span>
+            <p class="why">Whole-frame losses do not enforce rigid-body non-penetration, friction cones, or deformable tension. Even when source actions are preserved exactly, a generated video renders an imagined visual rollout rather than executing a physics state machine—leaving task success structurally unknown.</p>
           </li>
         </ul>
 
-        <h3>Fighting the visual prior in practice</h3>
+        <h3>Why visual supervision alone cannot align control</h3>
 
-        <p>Global action conditioning routinely produces sharp videos that ignore where the hands should move. Even when trajectories are projected directly into spatial feature maps and captions are stripped of motion verbs (Figure 1), standard video metrics still paint an overly rosy picture.</p>
+        <p>Historically, action-conditioned video models have relied almost exclusively on a <strong>visual quality loss</strong>—hoping that reconstructing future pixels or latents will implicitly force the network to follow actions. In practice, the capacity mismatch is severe: the control stream is compact and low-dimensional, whereas video frames are saturated with visual redundancy (static tabletops, shadows, specular textures). Under a visual objective, the gradient from visual redundancy effortlessly swamps the control signal. Even when we explicitly add extra control supervision—spatial end-effector projections, weighted gripper losses, and motion-free captions (Figure 1)—it is still patching around an implicit pixel objective, never a truly native alignment.</p>
 
         <figure class="poster" id="fig-eef">
           <img src="assets/images/fig_control.png" alt="Spatial end-effector conditioning showing projected hand paths, heatmaps, and gripper aperture alignment across frames.">
@@ -258,14 +258,16 @@
         </figure>
 
         <p>In this stack, every layer plays to its native strength. Foundation models already write and debug structured code far more reliably than video diffusion models obey counterfactual motor commands. Explicit physics solvers guarantee non-penetration, friction, and reproducible resets. And generative video priors—paired with path tracing—deliver visual generalization strictly downstream of ground-truth state.</p>
+
+        <p><strong>What about the sim-to-real visual gap in code rendering today?</strong> It is real: current code-driven renderers and real-to-sim twins still lag raw video diffusion backbones on open-world visual richness. Yet the two problems have opposite trajectories. Closing the visual sim-to-real gap <em>on top of</em> deterministic state and geometry—via faster path tracing, neural relighting, 3DGS, and state-conditioned video renderers—is getting dramatically easier every quarter. By contrast, trying to force deterministic control out of an opaque pixel generator fights the model's own training objective. Bet on the bottleneck that is shrinking, not the one that is structural.</p>
       </section>
 
       <section id="conclusion">
         <h2>Takeaways</h2>
 
-        <p><strong>Control and instruction following are the foundation of interactivity.</strong> Video foundation models will keep getting sharper, smoother, and more photorealistic—but conditioned video models built purely on top of them remain trapped on control, fighting probabilistic priors that were never built to obey deterministically.</p>
+        <p><strong>Control and instruction following are the foundation of interactivity.</strong> Video foundation models will keep getting sharper, smoother, and more photorealistic—but conditioned video models trained under implicit visual losses remain trapped on control, where low-capacity action signals are overwhelmed by visual redundancy and auxiliary control losses can only patch the symptoms.</p>
 
-        <p><strong>Code Video and Code World Models cut straight through that ceiling.</strong> By placing world state, contact physics, and task rules in executable code—and letting rendering or generative video priors handle visual realism—they resolve control and instruction following at the root. Photorealism is the entry ticket; code-governed causality is what makes a world truly interactive.</p>
+        <p><strong>Code Video and Code World Models cut straight through that ceiling.</strong> Even if code-rendered worlds still face a visual sim-to-real gap today, appearance is the easier problem—and one that is rapidly closing. Placing world state, contact physics, and task rules in executable code solves control and instruction following at the root, turning simulated worlds into genuinely interactive environments.</p>
       </section>
 
       <section id="references">
