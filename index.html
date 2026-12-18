@@ -56,9 +56,9 @@
 
     <main class="ar-main">
       <figure class="ar-video" id="overview">
-        <canvas data-director="control-board" width="1920" height="1080" role="img" aria-label="Isometric 8x8 board animation comparing four capability strata across Video Prior, Action-Conditioned Video, Code + Render, and Code + Physics worlds"></canvas>
+        <canvas data-director="control-sim" width="1920" height="1080" role="img" aria-label="Side-by-side counterfactual control simulation comparing Conditioned Video World Models against Code-Controlled Worlds across Reach, Halt, and Reverse commands"></canvas>
         <span class="ar-video-hint">Click to pause / resume</span>
-        <figcaption><strong>Overview.</strong> Schematic capability coverage across four control strata on an 8×8 board (16 scenarios per stratum): appearance, coarse motion, persistent off-screen state, and verified contact physics. Pure video priors solve appearance, action-conditioned video stalls at the control ceiling, and code-controlled physics worlds close the remaining strata.</figcaption>
+        <figcaption><strong>Overview.</strong> Live counterfactual control comparison under identical commands. Both look plausible on a normal reach, but once commanded to halt or reverse, probabilistic video priors drift on visual inertia while an explicit code-and-physics world stays locked to the trajectory.</figcaption>
       </figure>
 
       <p>For the past two years, embodied AI has been captivated by a clean promise: once video foundation models become photorealistic enough, we can condition them on robot actions, turn them into universal simulators, and mint unlimited training data for generalist policies. Hands, lighting, cloth, and tabletop clutter already look remarkably convincing. Yet once you try to rely on a conditioned video model as a closed-loop simulator or a precision policy engine, the cracks appear almost immediately—not in how the video <em>looks</em>, but in whether it actually <em>obeys</em>.</p>
@@ -196,55 +196,50 @@
               <tr>
                 <th>Paradigm</th>
                 <th>Control</th>
-                <th>Off-Screen State</th>
-                <th>Contact Physics</th>
-                <th>Verifiable</th>
-                <th>Visual Realism</th>
+                <th>Memory</th>
+                <th>Physics</th>
+                <th>Realism</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>
-                  <span class="m-title">Conditioned Video WMs</span>
-                  <span class="m-sub">IRASim · DreamGen · DreamDojo · Echo-RoboWorld</span>
+                  <span class="m-title">Conditioned Video</span>
+                  <span class="m-sub">DreamDojo · Echo-RoboWorld</span>
                 </td>
-                <td><span class="badge-s red"><span class="d"></span>Soft / Prior</span></td>
+                <td><span class="badge-s red"><span class="d"></span>Soft</span></td>
                 <td><span class="badge-s red"><span class="d"></span>Drifts</span></td>
-                <td><span class="badge-s red"><span class="d"></span>Implicit Pixels</span></td>
-                <td><span class="badge-s red"><span class="d"></span>Unknown</span></td>
-                <td><span class="badge-s blue"><span class="d"></span>Very High</span></td>
+                <td><span class="badge-s red"><span class="d"></span>Implicit</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>High</span></td>
               </tr>
               <tr>
                 <td>
-                  <span class="m-title">Code-Brain + Video Renderer</span>
-                  <span class="m-sub">Code World Model 1/2 · Programmable WM</span>
+                  <span class="m-title">Code + Renderer</span>
+                  <span class="m-sub">Code WM · Programmable WM</span>
                 </td>
                 <td><span class="badge-s blue"><span class="d"></span>Rule / OBB</span></td>
-                <td><span class="badge-s blue"><span class="d"></span>Exact Dict</span></td>
-                <td><span class="badge-s grey"><span class="d"></span>Coarse / Script</span></td>
-                <td><span class="badge-s blue"><span class="d"></span>Assertions</span></td>
-                <td><span class="badge-s blue"><span class="d"></span>Very High</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Exact</span></td>
+                <td><span class="badge-s grey"><span class="d"></span>Coarse</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>High</span></td>
               </tr>
               <tr class="hl">
                 <td>
-                  <span class="m-title">Agentic Real-to-Sim Twins</span>
+                  <span class="m-title">Real-to-Sim Twins</span>
                   <span class="m-sub">Narcissus · WorldMirror</span>
                 </td>
-                <td><span class="badge-s blue"><span class="d"></span>Deterministic</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Exact</span></td>
                 <td><span class="badge-s blue"><span class="d"></span>Exact 3D</span></td>
                 <td><span class="badge-s blue"><span class="d"></span>Rigid + Soft</span></td>
-                <td><span class="badge-s blue"><span class="d"></span>Calibrated</span></td>
                 <td><span class="badge-s blue"><span class="d"></span>Path-Traced</span></td>
               </tr>
               <tr>
                 <td>
-                  <span class="m-title">Programmatic Symbolic WMs</span>
+                  <span class="m-title">Symbolic Code</span>
                   <span class="m-sub">WorldCoder</span>
                 </td>
-                <td><span class="badge-s blue"><span class="d"></span>Deterministic</span></td>
-                <td><span class="badge-s blue"><span class="d"></span>Exact Vars</span></td>
-                <td><span class="badge-s grey"><span class="d"></span>Domain-Level</span></td>
-                <td><span class="badge-s blue"><span class="d"></span>Code Reward</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Exact</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Exact</span></td>
+                <td><span class="badge-s grey"><span class="d"></span>Abstract</span></td>
                 <td><span class="badge-s grey"><span class="d"></span>Symbolic</span></td>
               </tr>
             </tbody>
@@ -325,7 +320,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="js/math.js"></script>
-  <script defer src="js/hero-board.js?v=1"></script>
+  <script defer src="js/hero-control.js?v=1"></script>
   <script defer src="js/posters.js?v=1"></script>
   <script defer src="js/ui.js?v=2"></script>
 </body>
