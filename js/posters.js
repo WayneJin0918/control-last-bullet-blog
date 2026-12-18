@@ -101,10 +101,10 @@
     el('line', { x1: L, y1: MY, x2: R, y2: MY, stroke: GHOST, 'stroke-width': 2, 'stroke-dasharray': '10 8' }, svg);
 
     // Quadrant captions
-    mono({ x: L + 26, y: T + 42, 'font-size': 21, 'font-weight': 600, fill: DIM, text: 'HIGH CONTROL · LOW REALISM' }, svg);
-    mono({ x: R - 26, y: T + 42, 'text-anchor': 'end', 'font-size': 22, 'font-weight': 700, fill: BLUE_DARK, text: 'WAVE 3 · CODE-CONTROLLED FRONTIER' }, svg);
-    mono({ x: L + 26, y: B - 24, 'font-size': 21, 'font-weight': 600, fill: DIM, text: 'WAVE 1 · EARLY PIXEL PREDICTORS' }, svg);
-    mono({ x: R - 26, y: B - 24, 'text-anchor': 'end', 'font-size': 22, 'font-weight': 700, fill: RED, text: 'WAVE 2 · CONDITIONED VIDEO CEILING' }, svg);
+    mono({ x: L + 26, y: T + 38, 'font-size': 21, 'font-weight': 600, fill: DIM, text: 'HIGH CONTROL · LOW REALISM' }, svg);
+    mono({ x: R - 26, y: T + 38, 'text-anchor': 'end', 'font-size': 21, 'font-weight': 700, fill: BLUE_DARK, text: 'WAVE 3 · CODE-CONTROLLED FRONTIER' }, svg);
+    mono({ x: L + 26, y: B - 22, 'font-size': 21, 'font-weight': 600, fill: DIM, text: 'WAVE 1 · EARLY PIXEL PREDICTORS' }, svg);
+    mono({ x: R - 26, y: B - 22, 'text-anchor': 'end', 'font-size': 21, 'font-weight': 700, fill: RED, text: 'WAVE 2 · CONDITIONED VIDEO CEILING' }, svg);
 
     // Axis labels
     mono({ x: (L + R) / 2, y: B + 62, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 700, fill: INK, text: 'VISUAL REALISM & OPEN-WORLD APPEARANCE  →' }, svg);
@@ -117,37 +117,37 @@
     var X = function (u) { return L + u * (R - L); };
     var Y = function (v) { return B - v * (B - T); };
 
-    // Trajectory arrow from Wave 2 -> Wave 3
+    // Clean Paradigm Shift arrow in open right-side corridor (zero text collisions!)
     el('path', {
-      d: 'M ' + X(0.76) + ',' + Y(0.39) + ' Q ' + X(0.84) + ',' + Y(0.56) + ' ' + X(0.83) + ',' + Y(0.74),
-      fill: 'none', stroke: BLUE, 'stroke-width': 3.2, 'stroke-dasharray': '10 7', 'marker-end': 'url(#arrLandB)'
+      d: 'M ' + X(0.960) + ',' + Y(0.41) + ' C ' + X(0.982) + ',' + Y(0.49) + ' ' + X(0.982) + ',' + Y(0.57) + ' ' + X(0.960) + ',' + Y(0.65),
+      fill: 'none', stroke: BLUE, 'stroke-width': 3.2, 'stroke-dasharray': '9 6', 'marker-end': 'url(#arrLandB)'
     }, svg);
-    mono({ x: X(0.855), y: Y(0.56), 'font-size': 20, 'font-weight': 700, fill: BLUE_DARK, text: 'PARADIGM SHIFT' }, svg);
+    mono({ x: X(0.946), y: Y(0.515), 'text-anchor': 'end', 'font-size': 18, 'font-weight': 700, fill: BLUE_DARK, text: 'PARADIGM SHIFT' }, svg);
 
     // Trajectory arrow showing sim-to-real optics closing rightward in Wave 3
     el('line', {
-      x1: X(0.54), y1: Y(0.87), x2: X(0.92), y2: Y(0.87),
-      stroke: BLUE_LIGHT, 'stroke-width': 3, 'marker-end': 'url(#arrLandB)'
+      x1: X(0.53), y1: Y(0.86), x2: X(0.92), y2: Y(0.86),
+      stroke: BLUE_LIGHT, 'stroke-width': 2.8, 'marker-end': 'url(#arrLandB)'
     }, svg);
-    mono({ x: X(0.73), y: Y(0.90), 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 600, fill: BLUE, text: 'OPTICS & RENDERING GAP SHRINKING →' }, svg);
+    mono({ x: X(0.725), y: Y(0.885), 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 600, fill: BLUE, text: 'OPTICS & RENDERING GAP SHRINKING →' }, svg);
 
-    // Plotted papers (u = realism [0..1], v = control determinism & verifiability [0..1])
+    // Carefully spaced zero-collision paper coordinates
     var papers = [
       // Wave 1 (Grey)
-      { name: 'Visual Foresight (2018)', u: 0.22, v: 0.30, w: 1, dx: 18, dy: 8, note: 'Early pixel-space action-conditioned robot video prediction; blurs over multi-second horizons.' },
-      { name: 'PlaNet / DreamerV3', u: 0.24, v: 0.68, w: 1, dx: 18, dy: 8, note: 'Action-first recurrent latent dynamics (RSSM) with explicit reward heads; strong control inside compact latents, low visual fidelity.' },
+      { name: 'Visual Foresight (2018)', u: 0.16, v: 0.27, w: 1, dx: 20, dy: 8, note: 'Early pixel-space action-conditioned robot video prediction; blurs over multi-second horizons.' },
+      { name: 'PlaNet / DreamerV3', u: 0.19, v: 0.64, w: 1, dx: 20, dy: 8, note: 'Action-first recurrent latent dynamics (RSSM) with explicit reward heads; strong control inside compact latents, low visual fidelity.' },
       // Wave 2 (Red — Conditioned Video)
-      { name: 'UniSim / Genie', u: 0.62, v: 0.22, w: 2, dx: 18, dy: 8, note: 'Interactive video priors conditioned on text or unsupervised latent actions; high visual plausibility, weak physical precision.' },
-      { name: 'DreamGen / Grounded-Dreamer', u: 0.74, v: 0.16, w: 2, dx: -16, dy: -22, anc: 'middle', note: 'Text-to-video rollouts with post-hoc inverse dynamics (IDM); strong visual diversity, indirect action alignment.' },
-      { name: 'IRASim / Cosmos', u: 0.71, v: 0.30, w: 2, dx: 18, dy: 8, note: 'Pose/action-conditioned video diffusion backbones; crisp video quality, implicit visual loss supervision.' },
-      { name: 'Ctrl-World / DreamDojo', u: 0.84, v: 0.34, w: 2, dx: 0, dy: -22, anc: 'middle', note: 'Multi-view pose or human-video latent action world models; strong embodied priors, contact physics still implicit.' },
-      { name: 'Echo-RoboWorld', u: 0.89, v: 0.41, w: 2, dx: -18, dy: 8, anc: 'end', note: 'Spatial EEF projections + verb-stripped captions; pushes pixel conditioning near its ceiling while still exposing distillation & SFT limits.' },
+      { name: 'DreamGen / Grounded-Dreamer', u: 0.54, v: 0.13, w: 2, dx: 20, dy: 8, note: 'Text-to-video rollouts with post-hoc inverse dynamics (IDM); strong visual diversity, indirect action alignment.' },
+      { name: 'UniSim / Genie', u: 0.54, v: 0.25, w: 2, dx: 20, dy: 8, note: 'Interactive video priors conditioned on text or unsupervised latent actions; high visual plausibility, weak physical precision.' },
+      { name: 'IRASim / Cosmos', u: 0.59, v: 0.37, w: 2, dx: 20, dy: 8, note: 'Pose/action-conditioned video diffusion backbones; crisp video quality, implicit visual loss supervision.' },
+      { name: 'Ctrl-World / DreamDojo', u: 0.86, v: 0.27, w: 2, dx: 0, dy: 34, anc: 'middle', note: 'Multi-view pose or human-video latent action world models; strong embodied priors, contact physics still implicit.' },
+      { name: 'Echo-RoboWorld', u: 0.89, v: 0.42, w: 2, dx: -20, dy: 8, anc: 'end', note: 'Spatial EEF projections + verb-stripped captions; pushes pixel conditioning near its ceiling while still exposing distillation & SFT limits.' },
       // Wave 3 (Blue — Code Video & Code World Models)
-      { name: 'WorldCoder (2024)', u: 0.16, v: 0.87, w: 3, dx: 18, dy: 8, note: 'LLM writes & debugs Python transition/reward programs directly from interaction; exact control & extreme sample efficiency in symbolic worlds.' },
-      { name: 'Programmable WM (2026)', u: 0.68, v: 0.67, w: 3, dx: -18, dy: 8, anc: 'end', note: 'Compiles instructions into executable state programs + state-augmented 3D OBBs tracking off-screen objects for video renderers.' },
-      { name: 'Code World Model 1/2 (2026)', u: 0.86, v: 0.68, w: 3, dx: 0, dy: -24, anc: 'middle', note: 'Coding agent maintains authoritative world state & rules, compiling proxy videos to steer diffusion renderers up to 30-min rollouts.' },
-      { name: 'WorldMirror (2026)', u: 0.67, v: 0.80, w: 3, dx: -18, dy: 8, anc: 'end', note: 'Agentic real-to-sim: decomposes in-the-wild robot videos into executable 3D world programs with interactive assets.' },
-      { name: 'Narcissus (2026)', u: 0.84, v: 0.82, w: 3, dx: 18, dy: 8, note: 'Any-video, any-robot real-to-sim twins decoupling unified rigid+deformable physics from path-traced optics with real-feedback calibration.' }
+      { name: 'WorldCoder (2024)', u: 0.14, v: 0.84, w: 3, dx: 20, dy: 8, note: 'LLM writes & debugs Python transition/reward programs directly from interaction; exact control & extreme sample efficiency in symbolic worlds.' },
+      { name: 'WorldMirror (2026)', u: 0.53, v: 0.76, w: 3, dx: 20, dy: 8, note: 'Agentic real-to-sim: decomposes in-the-wild robot videos into executable 3D world programs with interactive assets.' },
+      { name: 'Narcissus (2026)', u: 0.75, v: 0.77, w: 3, dx: 20, dy: 8, note: 'Any-video, any-robot real-to-sim twins decoupling unified rigid+deformable physics from path-traced optics with real-feedback calibration.' },
+      { name: 'Programmable WM (2026)', u: 0.53, v: 0.62, w: 3, dx: 20, dy: 8, note: 'Compiles instructions into executable state programs + state-augmented 3D OBBs tracking off-screen objects for video renderers.' },
+      { name: 'Code World Model 1/2', u: 0.75, v: 0.63, w: 3, dx: 20, dy: 8, note: 'Coding agent maintains authoritative world state & rules, compiling proxy videos to steer diffusion renderers up to 30-min rollouts.' }
     ];
 
     papers.forEach(function (p) {
@@ -310,10 +310,10 @@
     mono({ x: L2, y: T2 - 32, 'font-size': 24, fill: BLUE_DARK, 'font-weight': 600, text: 'B · CLOSED-LOOP SFT (ELO Δ)' }, svg);
     el('rect', { x: L2, y: T2, width: R2 - L2, height: B2 - T2, fill: 'none', stroke: GHOST, 'stroke-width': 1.8 }, svg);
 
-    el('rect', { x: R2 - 375, y: T2 - 50, width: 20, height: 20, fill: BLUE, stroke: INK, 'stroke-width': 1.8 }, svg);
-    mono({ x: R2 - 346, y: T2 - 32, 'font-size': 21, fill: INK, text: 'CLEAN' }, svg);
-    el('rect', { x: R2 - 220, y: T2 - 50, width: 20, height: 20, fill: BLUE_LIGHT, stroke: INK, 'stroke-width': 1.8 }, svg);
-    mono({ x: R2 - 191, y: T2 - 32, 'font-size': 21, fill: INK, text: 'RANDOMIZED' }, svg);
+    el('rect', { x: R2 - 332, y: T2 - 50, width: 18, height: 18, fill: BLUE, stroke: INK, 'stroke-width': 1.8 }, svg);
+    mono({ x: R2 - 306, y: T2 - 33, 'font-size': 20, fill: INK, text: 'CLEAN' }, svg);
+    el('rect', { x: R2 - 196, y: T2 - 50, width: 18, height: 18, fill: BLUE_LIGHT, stroke: INK, 'stroke-width': 1.8 }, svg);
+    mono({ x: R2 - 170, y: T2 - 33, 'font-size': 20, fill: INK, text: 'RANDOMIZED' }, svg);
 
     var Y2 = function (v) { return B2 - ((v - (-160)) / 420) * (B2 - T2); };
     [-100, 0, 100, 200].forEach(function (v) {

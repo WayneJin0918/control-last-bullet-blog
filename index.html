@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="css/blog.css?v=4">
+  <link rel="stylesheet" href="css/blog.css?v=6">
 </head>
 <body>
   <div class="ar-shell">
@@ -54,8 +54,7 @@
     <main class="ar-main">
       <figure class="ar-video" id="overview">
         <canvas data-director="control-sim" width="1920" height="1080" role="img" aria-label="Side-by-side counterfactual control simulation comparing Conditioned Video World Models against Code-Controlled Worlds across Reach, Halt, and Reverse commands"></canvas>
-        <span class="ar-video-hint">Click to pause / resume</span>
-        <figcaption><strong>Overview.</strong> Live counterfactual control comparison under identical commands. Both look plausible on a normal reach, but once commanded to halt or reverse, probabilistic video priors drift on visual inertia while an explicit code-and-physics world stays locked to the trajectory.</figcaption>
+        <figcaption><strong>Overview.</strong> Live counterfactual control comparison under identical commands (click canvas to pause or resume). Both look plausible on a normal reach, but once commanded to halt or reverse, probabilistic video priors drift on visual inertia while an explicit code-and-physics world stays locked to the trajectory.</figcaption>
       </figure>
 
       <p><strong>Control and instruction following are the bedrock of interactivity.</strong> Without them, a generative video model is a cinema engine rather than a world an agent can act inside. Base video foundation models keep improving in visual quality every quarter, yet the conditioned video models built on top of them remain stuck on control—looking photorealistic while failing to obey whenever a command disagrees with the visual prior.</p>
@@ -76,7 +75,7 @@
 
         <p>Early neural world models put actions at the center of the architecture. <em>World Models</em> <a class="cite" href="#ref-2">2</a>, <em>PlaNet</em> <a class="cite" href="#ref-3">3</a>, and the <em>Dreamer</em> series <a class="cite" href="#ref-4">4</a> learned compact recurrent state-space models (RSSMs) where every transition \(h_t = f(h_{t-1}, z_{t-1}, a_{t-1})\) was explicitly driven by the agent's action and paired with a learned reward head. On the pixel side, <em>Visual Foresight</em> <a class="cite" href="#ref-5">5</a> used action-conditioned video prediction directly for real-robot pushing and grasping. Early discrete autoregressive models like <em>VideoGPT</em> <a class="cite" href="#ref-20">20</a> likewise preserved strict past-only causal conditioning.</p>
 
-        <p>Inside their native domains, Wave 1 models had strong action sensitivity and supported genuine model-based planning and RL. Their fatal limitation was visual capacity: low-resolution (`64×64`) reconstructions and multi-modal pixel blurring collapsed over horizons beyond a second or two, preventing transfer to complex, cluttered real-world manipulation.</p>
+        <p>Inside their native domains, Wave 1 models had strong action sensitivity and supported genuine model-based planning and RL. Their fatal limitation was visual capacity: low-resolution (<code>64×64</code>) reconstructions and multi-modal pixel blurring collapsed over horizons beyond a second or two, preventing transfer to complex, cluttered real-world manipulation.</p>
 
         <h3>Wave 2 (2023–2026): internet video priors meet four control interfaces</h3>
 
@@ -178,19 +177,20 @@
             <div class="trace-col">
               <span class="trace-label">Conditioned Video WM</span>
               <pre><code>for t in 1..T:
-    x ~ N(0, I)
-    for σ in schedule:   # soft control competes
-        x += Δσ · v_θ(x, σ | v_&lt;t, a_t, text)
-    v_t = decode(x)
-    # state = implicit, success = unknown</code></pre>
+  x ~ N(0, I)
+  for σ in schedule:  # soft prior
+    x += Δσ·v_θ(x, σ | v_&lt;t, a_t)
+  v_t = decode(x)
+  # implicit state; success = ?</code></pre>
             </div>
             <div class="trace-col blue">
               <span class="trace-label">Code-Controlled World</span>
               <pre><code>for t in 1..T:
-    state = physics_and_rules.step(state, a_t)
-    ok, diag = assert_task_constraints(state)
-    obs_t = render(state, optics=pt_or_video)
-    # exact control, persistent off-screen state</code></pre>
+  s = code_rules.step(s, a_t)
+  s = physics.solve(s)
+  ok, err = assert_task(s)
+  obs = render(s, optics="pt|vid")
+  # exact control &amp; state memory</code></pre>
             </div>
           </div>
         </figure>
@@ -334,7 +334,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="js/math.js"></script>
   <script defer src="js/hero-control.js?v=1"></script>
-  <script defer src="js/posters.js?v=4"></script>
+  <script defer src="js/posters.js?v=6"></script>
   <script defer src="js/ui.js?v=2"></script>
 </body>
 </html>
