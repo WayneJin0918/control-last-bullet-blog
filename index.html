@@ -28,7 +28,7 @@
       </div>
 
       <h1>Control Is the Last Bullet Killing Conditioned Video World Models</h1>
-      <p class="ar-standfirst">Written after the release of <a href="https://waynejin0918.github.io/echo-roboworld-page" target="_blank" rel="noopener">Echo-RoboWorld</a> (<a href="https://github.com/WayneJin0918/Echo-RoboWorld" target="_blank" rel="noopener">GitHub</a>).</p>
+      <p class="ar-standfirst">Written after the last dance: <a href="https://waynejin0918.github.io/echo-roboworld-page" target="_blank" rel="noopener">Echo-RoboWorld</a> (<a href="https://github.com/WayneJin0918/Echo-RoboWorld" target="_blank" rel="noopener">GitHub</a>).</p>
 
       <div class="ar-authors">
         <span>By Weiyang Jin</span>
@@ -46,7 +46,7 @@
         <li><a href="#top">Overview</a></li>
         <li><a href="#waves">1. Three waves</a></li>
         <li><a href="#why-control">2. Why control breaks video WMs</a></li>
-        <li><a href="#code-worlds">3. Code-controlled worlds</a></li>
+        <li><a href="#code-worlds">3. Code Video &amp; Code WMs</a></li>
         <li><a href="#endgame">4. The hybrid endgame</a></li>
         <li><a href="#conclusion">Takeaways</a></li>
         <li><a href="#references">References</a></li>
@@ -61,13 +61,13 @@
         <figcaption><strong>Overview.</strong> Live counterfactual control comparison under identical commands. Both look plausible on a normal reach, but once commanded to halt or reverse, probabilistic video priors drift on visual inertia while an explicit code-and-physics world stays locked to the trajectory.</figcaption>
       </figure>
 
-      <p>For the past two years, embodied AI has been captivated by a clean promise: once video foundation models become photorealistic enough, we can condition them on robot actions, turn them into universal simulators, and mint unlimited training data for generalist policies. Hands, lighting, cloth, and tabletop clutter already look remarkably convincing. Yet once you try to rely on a conditioned video model as a closed-loop simulator or a precision policy engine, the cracks appear almost immediately—not in how the video <em>looks</em>, but in whether it actually <em>obeys</em>.</p>
+      <p><strong>Control and instruction following are the bedrock of interactivity.</strong> Without them, a world model is not a world you can act inside—it is merely a cinema engine. Over the past two years, base video foundation models have surged in visual quality: lighting, contact silhouettes, cloth folds, and multi-second motion now look astonishingly real. Yet the <strong>conditioned video world models</strong> built on top of those ever-stronger video priors keep hitting the exact same wall: they remain stuck on control.</p>
 
       <div class="ar-callout">
-        <p><strong>Core thesis.</strong> Visual realism in video generation is already good enough to fool the human eye. The permanent bottleneck for robotics is <strong>control</strong> and <strong>instruction following</strong>—and control may be the final bullet that caps the ceiling of pure conditioned video world models.</p>
+        <p><strong>Core thesis.</strong> Base video models keep climbing in generation quality, yet conditioned video models built atop them stall on <strong>control and instruction following</strong>—the very foundation of interactivity. By contrast, <strong>Code Video</strong> and <strong>Code World Models</strong> resolve this bottleneck directly at its root.</p>
       </div>
 
-      <p>Adding an action encoder on top of a pixel-space video prior never truly turns a probabilistic video completer into a deterministic, verifiable physical world. Understanding why requires looking at how the field got here, where pure conditioned video breaks down, and what the newest generation of code-driven world models does differently.</p>
+      <p>Stronger base video quality does not automatically buy obedience. Bolting an action encoder onto a pixel-space video prior still leaves control competing against a probabilistic completion instinct—and as the prior gets stronger, it often fights unusual or counterfactual commands even harder. Understanding why requires tracing where conditioned video stalls, and why shifting causality into executable code changes the game completely.</p>
 
       <section id="waves">
         <h2>1. Three waves of embodied world models</h2>
@@ -156,9 +156,9 @@
       </section>
 
       <section id="code-worlds">
-        <h2>3. The rise of code-controlled worlds</h2>
+        <h2>3. Code Video and Code World Models solve it at the root</h2>
 
-        <p>If control and instruction following are the fatal bottlenecks of pure pixel world models, the direct fix is to stop storing world state inside opaque diffusion weights. Across 2024–2026, three converging lines of work have begun replacing implicit pixel dynamics with <strong>code-controlled worlds</strong>:</p>
+        <p>While conditioned video models keep fighting their own pixel priors for every millimeter of obedience, <strong>Code Video</strong> and <strong>Code World Models</strong> sidestep the tug-of-war entirely. Instead of storing state, geometry, and rules inside opaque diffusion weights, they put executable code in charge of interactivity—making control deterministic and instruction following compilable by construction. Across 2024–2026, three converging directions show how completely this paradigm resolves the control bottleneck:</p>
 
         <p><strong>Programmatic symbolic world models.</strong> <em>WorldCoder</em> <a class="cite" href="#ref-14">14</a> showed that an LLM agent does not have to simulate environments in text or pixels—it can <em>write, execute, and iteratively debug Python world models</em> directly from environment interaction. Expressing transition dynamics and rewards as inspectable code delivers extreme sample efficiency and makes every modeling error patchable by editing a diff.</p>
 
@@ -263,9 +263,9 @@
       <section id="conclusion">
         <h2>Takeaways</h2>
 
-        <p>Bolting stronger action encoders onto pixel-space video generators will not turn them into deterministic, verifiable robotic worlds. <strong>Photorealism is the entry ticket, never the moat.</strong></p>
+        <p><strong>Control and instruction following are the foundation of interactivity.</strong> Video foundation models will keep getting sharper, smoother, and more photorealistic—but conditioned video models built purely on top of them remain trapped on control, fighting probabilistic priors that were never built to obey deterministically.</p>
 
-        <p>Conditioned video world models have already proven they can synthesize convincing robot footage and supply valuable visual diversity for pretraining and domain randomization. But robotics is fundamentally a control and verification problem. The next leap will not come from making video diffusion marginally sharper—it will come from taking causality out of opaque pixel latents and handing it to worlds governed by <strong>code</strong>.</p>
+        <p><strong>Code Video and Code World Models cut straight through that ceiling.</strong> By placing world state, contact physics, and task rules in executable code—and letting rendering or generative video priors handle visual realism—they resolve control and instruction following at the root. Photorealism is the entry ticket; code-governed causality is what makes a world truly interactive.</p>
       </section>
 
       <section id="references">
