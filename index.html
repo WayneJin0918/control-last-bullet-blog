@@ -61,77 +61,65 @@
         <figcaption><strong>Overview.</strong> Live counterfactual control comparison under identical commands. Both look plausible on a normal reach, but once commanded to halt or reverse, probabilistic video priors drift on visual inertia while an explicit code-and-physics world stays locked to the trajectory.</figcaption>
       </figure>
 
-      <p><strong>Control and instruction following are the bedrock of interactivity.</strong> Without them, a world model is not a world you can act inside—it is merely a cinema engine. Over the past two years, base video foundation models have surged in visual quality: lighting, contact silhouettes, cloth folds, and multi-second motion now look astonishingly real. Yet the <strong>conditioned video world models</strong> built on top of those ever-stronger video priors keep hitting the exact same wall: they remain stuck on control.</p>
+      <p><strong>Control and instruction following are the bedrock of interactivity.</strong> Base video foundation models keep improving in visual quality every quarter, yet the conditioned video models built on top of them stay stuck on control. Even when rollouts look photorealistic, they routinely fail to obey once a command disagrees with the visual prior.</p>
 
-      <div class="ar-callout">
-        <p><strong>Core thesis.</strong> Base video models keep climbing in generation quality, yet conditioned video models built atop them stall on <strong>control and instruction following</strong>—the very foundation of interactivity. By contrast, <strong>Code Video</strong> and <strong>Code World Models</strong> resolve this bottleneck directly at its root.</p>
-      </div>
-
-      <p>Stronger base video quality does not automatically buy obedience. Bolting an action encoder onto a pixel-space video prior still leaves control competing against a probabilistic completion instinct—and as the prior gets stronger, it often fights unusual or counterfactual commands even harder. Understanding why requires tracing where conditioned video stalls, and why shifting causality into executable code changes the game completely.</p>
+      <p>The cause is structural: visual quality losses supervise control only implicitly, letting visual redundancy drown out low-capacity action signals. By contrast, <strong>Code Video</strong> and <strong>Code World Models</strong> move state, rules, and physics into executable code—solving control and instruction following at the root.</p>
 
       <section id="waves">
         <h2>1. Three waves of embodied world models</h2>
 
-        <p>To see why the field is hitting this wall now, it helps to trace embodied world models across three distinct waves:</p>
+        <p><strong>Wave 1: Latent &amp; early pixel dynamics.</strong> <em>World Models</em> <a class="cite" href="#ref-2">2</a>, <em>PlaNet</em> <a class="cite" href="#ref-3">3</a>, <em>Dreamer</em> <a class="cite" href="#ref-4">4</a>, and <em>Visual Foresight</em> <a class="cite" href="#ref-5">5</a> enabled planning inside learned dynamics, but low-resolution rollouts could not transfer to real-world visual manipulation.</p>
 
-        <p><strong>Wave 1: Latent dynamics and early pixel predictors.</strong> <em>World Models</em> <a class="cite" href="#ref-2">2</a>, <em>PlaNet</em> <a class="cite" href="#ref-3">3</a>, the <em>Dreamer</em> family <a class="cite" href="#ref-4">4</a>, and <em>Visual Foresight</em> <a class="cite" href="#ref-5">5</a> established that agents can plan and optimize policies inside learned transition dynamics. Their limitation was equally clear: low-resolution, blurry rollouts that could not capture real-world object geometry or transfer to high-dimensional visual manipulation.</p>
+        <p><strong>Wave 2: Conditioned video priors.</strong> <em>UniSim</em> <a class="cite" href="#ref-6">6</a>, <em>Genie</em> <a class="cite" href="#ref-7">7</a>, <em>IRASim</em> <a class="cite" href="#ref-8">8</a>, <em>Cosmos</em> <a class="cite" href="#ref-9">9</a>, <em>DreamGen</em> <a class="cite" href="#ref-10">10</a>, <em>Grounded-Dreamer</em> <a class="cite" href="#ref-11">11</a>, <em>Ctrl-World</em> <a class="cite" href="#ref-12">12</a>, <em>DreamDojo</em> <a class="cite" href="#ref-13">13</a>, and our <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a> brought internet-scale video priors into robotics—solving photorealism while hitting a hard wall on control.</p>
 
-        <p><strong>Wave 2: Video foundation priors meet robotics.</strong> Large-scale diffusion and flow-matching video models changed the visual equation overnight. <em>UniSim</em> <a class="cite" href="#ref-6">6</a>, <em>Genie</em> <a class="cite" href="#ref-7">7</a>, <em>IRASim</em> <a class="cite" href="#ref-8">8</a>, <em>Cosmos</em> <a class="cite" href="#ref-9">9</a>, <em>DreamGen</em> <a class="cite" href="#ref-10">10</a>, <em>Grounded-Dreamer</em> <a class="cite" href="#ref-11">11</a>, <em>Ctrl-World</em> <a class="cite" href="#ref-12">12</a>, <em>DreamDojo</em> <a class="cite" href="#ref-13">13</a>, and our own <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a> showed that internet-scale video priors can render rich multi-embodiment robot futures. Some generate videos from task text and recover actions afterward via inverse dynamics; others condition directly on poses, latent actions, or projected end-effector trajectories.</p>
-
-        <p><strong>Wave 3: Executable and code-controlled worlds.</strong> Over the past year, a third wave has emerged directly in response to Wave 2's control ceiling. Rather than asking a single pixel denoiser to simultaneously represent persistent world state, contact mechanics, long-horizon rules, and camera optics, systems such as <em>WorldCoder</em> <a class="cite" href="#ref-14">14</a>, <em>Code World Model</em> <a class="cite" href="#ref-15">15</a> <a class="cite" href="#ref-16">16</a>, <em>Programmable World Model</em> <a class="cite" href="#ref-17">17</a>, <em>WorldMirror</em> <a class="cite" href="#ref-18">18</a>, and <em>Narcissus</em> <a class="cite" href="#ref-19">19</a> put <strong>executable code and explicit state engines</strong> back in charge of causality—leaving graphics or generative video to handle appearance.</p>
+        <p><strong>Wave 3: Code Video &amp; Code World Models.</strong> <em>WorldCoder</em> <a class="cite" href="#ref-14">14</a>, <em>Code World Model</em> <a class="cite" href="#ref-15">15</a> <a class="cite" href="#ref-16">16</a>, <em>Programmable World Model</em> <a class="cite" href="#ref-17">17</a>, <em>WorldMirror</em> <a class="cite" href="#ref-18">18</a>, and <em>Narcissus</em> <a class="cite" href="#ref-19">19</a> hand state and physics back to executable code, keeping rendering strictly downstream.</p>
       </section>
 
       <section id="why-control">
-        <h2>2. Why control breaks conditioned video models</h2>
+        <h2>2. Why conditioned video models stall on control</h2>
 
-        <p>The failure of conditioned video models on fine-grained robotic control is not an accidental engineering bug that disappears with larger backbones. It is structural. Push any conditioned video model toward closed-loop robotics deployment and four failure modes appear in sequence (click any row to inspect):</p>
+        <p>Standard action-conditioned video models optimize a <strong>visual quality loss</strong> (pixel or latent velocity). Control is supervised only implicitly: a low-capacity action vector competes against millions of redundant visual pixels (backgrounds, shadows, textures), so the visual gradient swamps it. Adding auxiliary control supervision—spatial end-effector maps, gripper-region loss weighting, and motion-free captions (Figure 1)—helps, but only patches a visual objective rather than aligning control natively.</p>
 
         <ul class="failure-list">
           <li class="on">
             <span class="k">01 · Implicit Loss</span>
-            <span class="v">Visual quality losses drown out low-capacity control signals</span>
-            <p class="why">Standard action-conditioned video models are trained purely with visual reconstruction or velocity losses—supervising control only implicitly rather than aligning it explicitly. Because a low-dimensional control signal has tiny capacity compared to high-dimensional visual redundancy (backgrounds, lighting, textures), the visual loss easily overwhelms the control gradient. Adding auxiliary control supervision—as we did in Echo-RoboWorld—helps, yet remains a patch on a visual objective rather than a fundamental fix.</p>
+            <span class="v">Visual redundancy drowns out low-capacity control signals</span>
+            <p class="why">Pixel/velocity losses allocate almost all capacity to static backgrounds and textures. Auxiliary control losses patch the symptom without changing the underlying visual objective.</p>
           </li>
           <li>
             <span class="k">02 · Prior Override</span>
             <span class="v">Probabilistic completion fights deterministic execution</span>
-            <p class="why">A video model fits \(p(v_{1:T}\mid v_0, c)\) over natural video manifolds. Its strongest instinct is to hallucinate the most plausible continuation—so when a command asks the arm to halt mid-grasp, reverse, or alter contact timing, visual and language priors routinely override the control signal.</p>
+            <p class="why">A video model fits \(p(v_{1:T}\mid v_0, c)\) over natural manifolds. Under a counterfactual halt or reverse command, visual and language priors override the action stream.</p>
           </li>
           <li>
             <span class="k">03 · Speed Decay</span>
-            <span class="v">Distillation preserves visual polish while quietly dropping control</span>
-            <p class="why">Making a video world model fast enough to run at data-platform scale requires sparse attention and few-step distillation. Under compression, textures and backgrounds survive easily, while subtle action responsiveness and contact timing are the first signals discarded.</p>
+            <span class="v">Distillation keeps textures sharp while dropping control</span>
+            <p class="why">Sparse attention and few-step distillation compress away subtle contact timing and action responsiveness long before degrading appearance.</p>
           </li>
           <li>
             <span class="k">04 · Unverified</span>
-            <span class="v">Pixel losses never certify contact physics or task success</span>
-            <p class="why">Whole-frame losses do not enforce rigid-body non-penetration, friction cones, or deformable tension. Even when source actions are preserved exactly, a generated video renders an imagined visual rollout rather than executing a physics state machine—leaving task success structurally unknown.</p>
+            <span class="v">Pixels never certify contact physics or task success</span>
+            <p class="why">Without a physics solver, rigid/deformable contact remains unverified and task success stays unknown.</p>
           </li>
         </ul>
 
-        <h3>Why visual supervision alone cannot align control</h3>
-
-        <p>Historically, action-conditioned video models have relied almost exclusively on a <strong>visual quality loss</strong>—hoping that reconstructing future pixels or latents will implicitly force the network to follow actions. In practice, the capacity mismatch is severe: the control stream is compact and low-dimensional, whereas video frames are saturated with visual redundancy (static tabletops, shadows, specular textures). Under a visual objective, the gradient from visual redundancy effortlessly swamps the control signal. Even when we explicitly add extra control supervision—spatial end-effector projections, weighted gripper losses, and motion-free captions (Figure 1)—it is still patching around an implicit pixel objective, never a truly native alignment.</p>
-
         <figure class="poster" id="fig-eef">
           <img src="assets/images/fig_control.png" alt="Spatial end-effector conditioning showing projected hand paths, heatmaps, and gripper aperture alignment across frames.">
-          <figcaption><strong>Figure 1.</strong> Pushing a video prior to respect local hand motion: projected spatial end-effector trajectories, gripper aperture curves, and verb-stripped captions (<em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a>). Even with strong spatial conditioning, strict obedience under counterfactual commands remains a constant tug-of-war against the prior.</figcaption>
+          <figcaption><strong>Figure 1.</strong> Auxiliary control supervision in <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a>: projected spatial end-effector heatmaps, gripper aperture, and motion-free captions. Helpful, yet still fighting the visual prior.</figcaption>
         </figure>
 
-        <p>The clearest diagnostic is <strong>counterfactual intervention</strong>: holding the initial frame, caption, and random noise fixed while replacing the recorded trajectory with a <em>stationary</em> or <em>reversed</em> command. Checkpoints that look fluid on normal rollouts still drift forward on visual inertia. Worse, once you compress multi-step teachers into fast few-step students for high-throughput generation, visual diversity scales cleanly for pretraining while measurable counterfactual control collapses (Figure 2).</p>
+        <p>Two diagnostics expose this boundary cleanly (Figure 2). Under fixed optimizer updates, expanding synthetic pretraining windows from 10k to 982k monotonically lowers held-out action loss by 70%—confirming real value for visual pretraining diversity. Yet once we distill 40-step teachers into fast 8-step students, counterfactual true-vs-stationary action contrast drops to +0.054 dB, an order of magnitude below the +0.50 dB gate.</p>
 
         <figure class="poster" id="fig-scale-control">
           <svg id="svg-scale-control" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual-panel chart showing pretraining diversity monotonically lowers held-out action loss while few-step distilled students fall far short of the 0.5 dB counterfactual control gate"></svg>
-          <figcaption><strong>Figure 2.</strong> Two sides of the same system (hover bars and points for details). <strong>Left:</strong> Expanding distinct synthetic pretraining windows from 10k to 982k at fixed optimizer updates monotonically reduces held-out action loss by 70%. <strong>Right:</strong> Under few-step distillation for throughput, counterfactual true-vs-stationary action contrast stalls an order of magnitude below the +0.50 dB gate.</figcaption>
+          <figcaption><strong>Figure 2.</strong> Hover points and bars for details. <strong>Left:</strong> Pretraining diversity scales cleanly (−70% held-out action loss). <strong>Right:</strong> Few-step distillation collapses counterfactual action response.</figcaption>
         </figure>
 
-        <h3>The empirical ceiling in closed-loop fine-tuning</h3>
-
-        <p>Because a video generator renders an imagined future rather than running a physics solver, whether a grasp actually held remains structurally unknown. Closed-loop RoboTwin policy fine-tuning (Figure 3) exposes that exact boundary: replacing 20% of simulator head views boosts both clean (+52 Elo) and randomized (+123 Elo) performance, and 60% maximizes randomized robustness (+223 Elo)—but displacing too many grounded simulator demonstrations steadily erodes clean execution precision.</p>
+        <p>Closed-loop RoboTwin policy fine-tuning (Figure 3) hits the same wall: replacing 20% of simulator head views improves clean Elo (+52) and 60% peaks randomized Elo (+223), but pushing higher steadily erodes clean execution (−101 at 60%, −128 at 80%). Conditioned video shines as visual augmentation (Figure 4), not as a verifiable physics simulator.</p>
 
         <figure class="poster" id="fig-sft-dose">
           <svg id="svg-sft-dose" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grouped bar chart of closed-loop RoboTwin SFT Elo gains across 20%, 40%, 60%, and 80% synthetic head view quotas"></svg>
-          <figcaption><strong>Figure 3.</strong> Closed-loop RoboTwin SFT Elo delta relative to simulator-only training (hover each bar for details). Conditioned video is a powerful visual diversification engine at low-to-moderate doses, but hits a clear precision ceiling once unverified synthetic views displace grounded physics.</figcaption>
+          <figcaption><strong>Figure 3.</strong> Closed-loop RoboTwin SFT Elo Δ vs. simulator-only training. Hover bars for dose details.</figcaption>
         </figure>
 
         <figure class="poster" id="fig-two-faces">
@@ -151,26 +139,26 @@
               <video src="assets/videos/robotwin_sim_pick_dual_bottles.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
             </div>
           </div>
-          <figcaption><strong>Figure 4.</strong> Two faces of video world models. <strong>Left:</strong> Without any action input, the video prior generalizes effortlessly to out-of-domain Ego4D human manipulation. <strong>Right:</strong> Closed-loop bimanual grasping requires exact contact mechanics and verifiable task outcomes—precisely where pure pixel generation hits its wall.</figcaption>
+          <figcaption><strong>Figure 4.</strong> <strong>Left:</strong> Zero-EEF Ego4D generalizes effortlessly via the visual prior. <strong>Right:</strong> Closed-loop grasping demands exact contact mechanics and verifiable success.</figcaption>
         </figure>
       </section>
 
       <section id="code-worlds">
         <h2>3. Code Video and Code World Models solve it at the root</h2>
 
-        <p>While conditioned video models keep fighting their own pixel priors for every millimeter of obedience, <strong>Code Video</strong> and <strong>Code World Models</strong> sidestep the tug-of-war entirely. Instead of storing state, geometry, and rules inside opaque diffusion weights, they put executable code in charge of interactivity—making control deterministic and instruction following compilable by construction. Across 2024–2026, three converging directions show how completely this paradigm resolves the control bottleneck:</p>
+        <p>Instead of hiding world state inside diffusion weights, <strong>Code Video</strong> and <strong>Code World Models</strong> make executable code the authoritative world engine—so control is deterministic and instructions are compilable by construction:</p>
 
-        <p><strong>Programmatic symbolic world models.</strong> <em>WorldCoder</em> <a class="cite" href="#ref-14">14</a> showed that an LLM agent does not have to simulate environments in text or pixels—it can <em>write, execute, and iteratively debug Python world models</em> directly from environment interaction. Expressing transition dynamics and rewards as inspectable code delivers extreme sample efficiency and makes every modeling error patchable by editing a diff.</p>
+        <p><strong>Symbolic code worlds.</strong> <em>WorldCoder</em> <a class="cite" href="#ref-14">14</a> writes, executes, and debugs Python world models directly from interaction—turning black-box rollouts into inspectable, sample-efficient programs.</p>
 
-        <p><strong>Code-brain + video-renderer hybrids.</strong> In 2026, this separation scaled directly into high-resolution video. <em>Code World Model</em> <a class="cite" href="#ref-15">15</a> and <em>Code World Model 2.0</em> <a class="cite" href="#ref-16">16</a> pair a coding agent ("world brain") that maintains authoritative executable state and interaction rules with a video diffusion renderer steered by structural proxy videos—sustaining coherent rollouts up to 30 minutes. <em>Programmable World Model</em> <a class="cite" href="#ref-17">17</a> similarly compiles natural-language instructions into executable state programs that track global and <em>off-screen</em> entity attributes via state-augmented 3D oriented bounding boxes. When an object leaves the camera frame, a pure video model forgets it; a code dictionary retains its exact coordinates and properties indefinitely.</p>
+        <p><strong>Code-brain + video renderer.</strong> <em>Code World Model 1/2</em> <a class="cite" href="#ref-15">15</a> <a class="cite" href="#ref-16">16</a> and <em>Programmable World Model</em> <a class="cite" href="#ref-17">17</a> keep rules and off-screen entity states in executable code, compiling structural proxies or 3D OBBs to steer video renderers coherently over 30-minute horizons.</p>
 
-        <p><strong>Agentic real-to-sim digital twins for robotics.</strong> Physical manipulation demands contact-rich mechanics alongside logical state. <em>WorldMirror</em> <a class="cite" href="#ref-18">18</a> uses a coding agent to decompose in-the-wild robot videos into executable 3D world programs with support geometry and interactive assets. Most recently, <em>Narcissus</em> <a class="cite" href="#ref-19">19</a> reconstructs interactive digital twins from ordinary robot videos and known robot geometry: decoupling fast, unified rigid-and-deformable physics (plush, cables, and thin sheets under one friction solver) from offline path-traced camera optics, coupled with configurable hardware stress-testing, automated recovery, and real-feedback calibration.</p>
+        <p><strong>Agentic real-to-sim twins.</strong> <em>WorldMirror</em> <a class="cite" href="#ref-18">18</a> turns in-the-wild robot videos into executable 3D world programs, while <em>Narcissus</em> <a class="cite" href="#ref-19">19</a> decouples fast unified rigid-and-deformable physics from path-traced optics with hardware stress-testing and real-feedback calibration.</p>
 
         <figure class="trace-box" id="fig-step-diff">
-          <p class="trace-issue"><strong>Execution step comparison.</strong> The shift from conditioned video generation to code-controlled worlds changes the fundamental contract of a single simulation step: soft neural guidance becomes deterministic state execution plus verifiable assertions.</p>
+          <p class="trace-issue"><strong>Step contract.</strong> Soft neural guidance vs. deterministic state execution and verifiable assertions.</p>
           <div class="trace-cols">
             <div class="trace-col">
-              <span class="trace-label">Conditioned Video World Model</span>
+              <span class="trace-label">Conditioned Video WM</span>
               <pre><code>for t in 1..T:
     x ~ N(0, I)
     for σ in schedule:   # soft control competes
@@ -184,10 +172,9 @@
     state = physics_and_rules.step(state, a_t)
     ok, diag = assert_task_constraints(state)
     obs_t = render(state, optics=pt_or_video)
-    # deterministic control, exact off-screen state</code></pre>
+    # exact control, persistent off-screen state</code></pre>
             </div>
           </div>
-          <figcaption>Side-by-side step contract. Decoupling authoritative state and contact physics from rendering eliminates prior override and enables verifiable closed-loop RL.</figcaption>
         </figure>
 
         <div class="ar-table-wrap">
@@ -250,24 +237,19 @@
       <section id="endgame">
         <h2>4. The hybrid endgame</h2>
 
-        <p>Saying that control is the last bullet for <em>pure</em> conditioned video models does not mean generative video has no place in robotics. It clarifies the exact division of labor. Asking a pixel denoiser to simultaneously learn Newton's laws, track occluded objects, obey counterfactual commands, and synthesize specular highlights was always an unnatural burden.</p>
+        <p>Decoupling causality from pixels puts each component where it excels (Figure 5). Code-driven rendering still has a sim-to-real visual gap today—but closing visual quality <em>on top of</em> deterministic 3D state via path tracing, 3DGS, and state-conditioned video renderers gets easier every quarter. Trying to force deterministic control out of an implicit pixel loss fights the model's own objective.</p>
 
         <figure class="poster" id="fig-hybrid-arch">
           <svg id="svg-hybrid-arch" class="arch-svg" viewBox="0 0 1920 790" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive three-layer hybrid stack combining LLM/VLM code authoring, explicit physics/real-to-sim solvers, path-traced/video rendering, and real-feedback calibration"></svg>
-          <figcaption><strong>Figure 5.</strong> The three-layer hybrid stack (hover any layer for details). Code and foundation models govern instructions and assertions; explicit physics engines guarantee deterministic contact control; path tracing and generative video priors supply visual long-tail realism without faking physics.</figcaption>
+          <figcaption><strong>Figure 5.</strong> Three-layer hybrid stack (hover any layer for details). Code governs instructions, physics governs control, and rendering closes appearance.</figcaption>
         </figure>
-
-        <p>In this stack, every layer plays to its native strength. Foundation models already write and debug structured code far more reliably than video diffusion models obey counterfactual motor commands. Explicit physics solvers guarantee non-penetration, friction, and reproducible resets. And generative video priors—paired with path tracing—deliver visual generalization strictly downstream of ground-truth state.</p>
-
-        <p><strong>What about the sim-to-real visual gap in code rendering today?</strong> It is real: current code-driven renderers and real-to-sim twins still lag raw video diffusion backbones on open-world visual richness. Yet the two problems have opposite trajectories. Closing the visual sim-to-real gap <em>on top of</em> deterministic state and geometry—via faster path tracing, neural relighting, 3DGS, and state-conditioned video renderers—is getting dramatically easier every quarter. By contrast, trying to force deterministic control out of an opaque pixel generator fights the model's own training objective. Bet on the bottleneck that is shrinking, not the one that is structural.</p>
       </section>
 
       <section id="conclusion">
         <h2>Takeaways</h2>
-
-        <p><strong>Control and instruction following are the foundation of interactivity.</strong> Video foundation models will keep getting sharper, smoother, and more photorealistic—but conditioned video models trained under implicit visual losses remain trapped on control, where low-capacity action signals are overwhelmed by visual redundancy and auxiliary control losses can only patch the symptoms.</p>
-
-        <p><strong>Code Video and Code World Models cut straight through that ceiling.</strong> Even if code-rendered worlds still face a visual sim-to-real gap today, appearance is the easier problem—and one that is rapidly closing. Placing world state, contact physics, and task rules in executable code solves control and instruction following at the root, turning simulated worlds into genuinely interactive environments.</p>
+        <p><strong>1. Control and instruction following are the bedrock of interactivity.</strong> Better base video models alone will not fix conditioned video worlds.</p>
+        <p><strong>2. Visual quality losses supervise control only implicitly.</strong> Low-capacity action signals get drowned by visual redundancy; auxiliary control supervision only patches the objective.</p>
+        <p><strong>3. Code Video and Code World Models fix it at the root.</strong> Code rendering's sim-to-real visual gap is shrinking fast—bet on the bottleneck that gets easier, not the one that is structural.</p>
       </section>
 
       <section id="references">
