@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Control Is the Last Bullet Killing Conditioned Video World Models</title>
-  <meta name="description" content="Written after the release of Echo-RoboWorld: why visual realism stopped being the bottleneck, and why embodied world models are pivoting toward code-controlled worlds.">
+  <meta name="description" content="Written after the last dance (Echo-RoboWorld): control and instruction following are the bedrock of interactivity, and Code Video / Code World Models solve what conditioned video models cannot.">
   <meta name="theme-color" content="#FFFFFF">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,14 +17,14 @@
   <div class="ar-shell">
     <header class="ar-head" id="top">
       <div class="ar-crumb">
-        <b><a href="https://waynejin0918.github.io/echo-roboworld-page" target="_blank" rel="noopener">Echo-RoboWorld</a></b>
+        <b>Blog</b>
         <span>›</span>
-        <span>Research Note</span>
+        <span>Control Is the Last Bullet</span>
       </div>
 
       <div class="ar-eyebrow">
         <span>Dec 18, 2026</span>
-        <a class="pill" href="https://github.com/WayneJin0918/Echo-RoboWorld" target="_blank" rel="noopener">Embodied World Models</a>
+        <span class="pill">Embodied World Models</span>
       </div>
 
       <h1>Control Is the Last Bullet Killing Conditioned Video World Models</h1>
@@ -34,9 +34,6 @@
         <span>By Weiyang Jin</span>
         <span class="dot-sep">·</span>
         <span>The University of Hong Kong</span>
-        <span class="dot-sep">·</span>
-        <a class="repo-link" href="https://waynejin0918.github.io/echo-roboworld-page" target="_blank" rel="noopener">Project Page ↗</a>
-        <a class="repo-link" href="https://github.com/WayneJin0918/Echo-RoboWorld" target="_blank" rel="noopener">Echo-RoboWorld Repo ↗</a>
       </div>
     </header>
 
@@ -45,7 +42,7 @@
       <ol>
         <li><a href="#top">Overview</a></li>
         <li><a href="#waves">1. Three waves</a></li>
-        <li><a href="#why-control">2. Why control breaks video WMs</a></li>
+        <li><a href="#why-control">2. The control wall</a></li>
         <li><a href="#code-worlds">3. Code Video &amp; Code WMs</a></li>
         <li><a href="#endgame">4. The hybrid endgame</a></li>
         <li><a href="#conclusion">Takeaways</a></li>
@@ -70,7 +67,7 @@
 
         <p><strong>Wave 1: Latent &amp; early pixel dynamics.</strong> <em>World Models</em> <a class="cite" href="#ref-2">2</a>, <em>PlaNet</em> <a class="cite" href="#ref-3">3</a>, <em>Dreamer</em> <a class="cite" href="#ref-4">4</a>, and <em>Visual Foresight</em> <a class="cite" href="#ref-5">5</a> enabled planning inside learned dynamics, but low-resolution rollouts could not transfer to real-world visual manipulation.</p>
 
-        <p><strong>Wave 2: Conditioned video priors.</strong> <em>UniSim</em> <a class="cite" href="#ref-6">6</a>, <em>Genie</em> <a class="cite" href="#ref-7">7</a>, <em>IRASim</em> <a class="cite" href="#ref-8">8</a>, <em>Cosmos</em> <a class="cite" href="#ref-9">9</a>, <em>DreamGen</em> <a class="cite" href="#ref-10">10</a>, <em>Grounded-Dreamer</em> <a class="cite" href="#ref-11">11</a>, <em>Ctrl-World</em> <a class="cite" href="#ref-12">12</a>, <em>DreamDojo</em> <a class="cite" href="#ref-13">13</a>, and our <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a> brought internet-scale video priors into robotics—solving photorealism while hitting a hard wall on control.</p>
+        <p><strong>Wave 2: Conditioned video priors.</strong> <em>UniSim</em> <a class="cite" href="#ref-6">6</a>, <em>Genie</em> <a class="cite" href="#ref-7">7</a>, <em>IRASim</em> <a class="cite" href="#ref-8">8</a>, <em>Cosmos</em> <a class="cite" href="#ref-9">9</a>, <em>DreamGen</em> <a class="cite" href="#ref-10">10</a>, <em>Grounded-Dreamer</em> <a class="cite" href="#ref-11">11</a>, <em>Ctrl-World</em> <a class="cite" href="#ref-12">12</a>, <em>DreamDojo</em> <a class="cite" href="#ref-13">13</a>, and <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a> brought internet-scale video priors into robotics—solving photorealism while hitting a hard wall on control.</p>
 
         <p><strong>Wave 3: Code Video &amp; Code World Models.</strong> <em>WorldCoder</em> <a class="cite" href="#ref-14">14</a>, <em>Code World Model</em> <a class="cite" href="#ref-15">15</a> <a class="cite" href="#ref-16">16</a>, <em>Programmable World Model</em> <a class="cite" href="#ref-17">17</a>, <em>WorldMirror</em> <a class="cite" href="#ref-18">18</a>, and <em>Narcissus</em> <a class="cite" href="#ref-19">19</a> hand state and physics back to executable code, keeping rendering strictly downstream.</p>
       </section>
@@ -78,7 +75,12 @@
       <section id="why-control">
         <h2>2. Why conditioned video models stall on control</h2>
 
-        <p>Standard action-conditioned video models optimize a <strong>visual quality loss</strong> (pixel or latent velocity). Control is supervised only implicitly: a low-capacity control signal competes against millions of redundant visual pixels (backgrounds, shadows, textures), so the visual gradient swamps it. Adding auxiliary control supervision—such as spatial trajectory maps, weighted contact regions, and motion-free captions (Figure 1)—helps, yet only patches a visual objective rather than aligning control natively.</p>
+        <p>Standard action-conditioned video models optimize a <strong>visual quality loss</strong> (pixel or latent velocity). Control is supervised only implicitly: a low-capacity control signal competes against millions of redundant visual pixels (backgrounds, shadows, textures), so the visual gradient swamps it. Adding auxiliary control supervision—spatial trajectory projections, weighted contact regions, and motion-free captions—helps, yet only patches a visual objective rather than aligning control natively (Figure 1).</p>
+
+        <figure class="poster" id="fig-supervision">
+          <svg id="svg-supervision" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Supervision capacity asymmetry comparing standard visual-loss video models, auxiliary control patches, and code-controlled worlds"></svg>
+          <figcaption><strong>Figure 1.</strong> Supervision capacity asymmetry (hover any tier). Visual redundancy dominates pixel losses; auxiliary control losses patch the objective, whereas code-controlled worlds decouple control from rendering altogether.</figcaption>
+        </figure>
 
         <ul class="failure-list">
           <li class="on">
@@ -99,47 +101,15 @@
           <li>
             <span class="k">04 · Unverified</span>
             <span class="v">Pixels never certify contact physics or task success</span>
-            <p class="why">Without a physics solver, rigid/deformable contact remains unverified and task success stays unknown.</p>
+            <p class="why">Without a physics solver, rigid/deformable contact remains unverified and task success stays structurally unknown.</p>
           </li>
         </ul>
 
-        <figure class="poster" id="fig-eef">
-          <img src="assets/images/fig_control.png" alt="Spatial end-effector conditioning showing projected hand paths, heatmaps, and gripper aperture alignment across frames.">
-          <figcaption><strong>Figure 1.</strong> Patching an implicit visual loss with explicit spatial trajectory projections and motion-free captions (illustrated from <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a>). Helpful, yet still fighting the underlying video prior.</figcaption>
-        </figure>
+        <p>In practice, this yields a clean empirical split (Figure 2, illustrated by our diagnostics in <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a>). Synthetic video scales well as a visual diversity pool for pretraining and low-dose domain randomization—yet under few-step distillation counterfactual control collapses well below threshold, and in closed-loop fine-tuning displacing too many grounded simulator trajectories erodes clean execution precision. Conditioned video is an excellent visual augmentation engine, not a verifiable simulator.</p>
 
-        <p>Across embodied video models, this creates a sharp empirical split (Figure 2). Synthetic video pools scale cleanly for <strong>visual pretraining diversity</strong>—more distinct trajectories steadily reduce held-out prediction error. Yet once multi-step teachers are distilled into fast few-step generators for interactive throughput, measurable counterfactual control collapses well below reliable thresholds.</p>
-
-        <figure class="poster" id="fig-scale-control">
-          <svg id="svg-scale-control" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual-panel chart showing pretraining diversity monotonically lowers held-out action loss while few-step distilled students fall far short of the 0.5 dB counterfactual control gate"></svg>
-          <figcaption><strong>Figure 2.</strong> Empirical split (data from <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a>; hover points/bars). <strong>Left:</strong> Visual pretraining diversity scales cleanly (−70% held-out loss). <strong>Right:</strong> Few-step distillation collapses counterfactual action response.</figcaption>
-        </figure>
-
-        <p>The same ceiling appears in downstream closed-loop fine-tuning (Figure 3): low-to-moderate synthetic quotas boost visual generalization and domain-randomized robustness, while displacing too many grounded physics demonstrations erodes clean precision. Conditioned video excels as a <strong>visual prior and augmentation engine</strong> (Figure 4), not as a verifiable simulator.</p>
-
-        <figure class="poster" id="fig-sft-dose">
-          <svg id="svg-sft-dose" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grouped bar chart of closed-loop RoboTwin SFT Elo gains across 20%, 40%, 60%, and 80% synthetic head view quotas"></svg>
-          <figcaption><strong>Figure 3.</strong> Closed-loop RoboTwin SFT Elo Δ vs. simulator-only training. Hover bars for dose details.</figcaption>
-        </figure>
-
-        <figure class="poster" id="fig-two-faces">
-          <div class="media-grid">
-            <div class="media-pane">
-              <div class="media-pane-head">
-                <span>ZERO-EEF HUMAN EGO (OOD)</span>
-                <span class="chip">Prior Shines</span>
-              </div>
-              <video src="assets/videos/ego4d_ood_human_ego.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-            </div>
-            <div class="media-pane">
-              <div class="media-pane-head">
-                <span>CLOSED-LOOP ROBOTWIN</span>
-                <span class="chip warn">Precision Required</span>
-              </div>
-              <video src="assets/videos/robotwin_sim_pick_dual_bottles.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
-            </div>
-          </div>
-          <figcaption><strong>Figure 4.</strong> <strong>Left:</strong> Zero-EEF Ego4D generalizes effortlessly via the visual prior. <strong>Right:</strong> Closed-loop grasping demands exact contact mechanics and verifiable success.</figcaption>
+        <figure class="poster" id="fig-empirical">
+          <svg id="svg-empirical" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two empirical limits of conditioned video models: few-step distillation collapses counterfactual action response, and closed-loop SFT hits a dose ceiling"></svg>
+          <figcaption><strong>Figure 2.</strong> Empirical boundary (hover bars for details). <strong>Left:</strong> Distilled few-step students fall an order of magnitude below the +0.50 dB counterfactual control gate. <strong>Right:</strong> Closed-loop SFT improves at 20% synthetic views (+52 clean) and peaks randomized robustness at 60% (+223), but erodes clean precision at higher quotas.</figcaption>
         </figure>
       </section>
 
@@ -192,7 +162,7 @@
               <tr>
                 <td>
                   <span class="m-title">Conditioned Video</span>
-                  <span class="m-sub">DreamDojo · Echo-RoboWorld</span>
+                  <span class="m-sub">IRASim · DreamGen · DreamDojo</span>
                 </td>
                 <td><span class="badge-s red"><span class="d"></span>Soft</span></td>
                 <td><span class="badge-s red"><span class="d"></span>Drifts</span></td>
@@ -237,11 +207,11 @@
       <section id="endgame">
         <h2>4. The hybrid endgame</h2>
 
-        <p>Decoupling causality from pixels puts each component where it excels (Figure 5). Code-driven rendering still has a sim-to-real visual gap today—but closing visual quality <em>on top of</em> deterministic 3D state via path tracing, 3DGS, and state-conditioned video renderers gets easier every quarter. Trying to force deterministic control out of an implicit pixel loss fights the model's own objective.</p>
+        <p>Decoupling causality from pixels puts each component where it excels (Figure 3). Code-driven rendering still has a sim-to-real visual gap today—but closing visual quality <em>on top of</em> deterministic 3D state via path tracing, 3DGS, and state-conditioned video renderers gets easier every quarter. Trying to force deterministic control out of an implicit pixel loss fights the model's own objective.</p>
 
         <figure class="poster" id="fig-hybrid-arch">
           <svg id="svg-hybrid-arch" class="arch-svg" viewBox="0 0 1920 790" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive three-layer hybrid stack combining LLM/VLM code authoring, explicit physics/real-to-sim solvers, path-traced/video rendering, and real-feedback calibration"></svg>
-          <figcaption><strong>Figure 5.</strong> Three-layer hybrid stack (hover any layer for details). Code governs instructions, physics governs control, and rendering closes appearance.</figcaption>
+          <figcaption><strong>Figure 3.</strong> Three-layer hybrid stack (hover any layer for details). Code governs instructions, physics governs control, and rendering closes appearance.</figcaption>
         </figure>
       </section>
 
@@ -305,7 +275,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="js/math.js"></script>
   <script defer src="js/hero-control.js?v=1"></script>
-  <script defer src="js/posters.js?v=1"></script>
+  <script defer src="js/posters.js?v=2"></script>
   <script defer src="js/ui.js?v=2"></script>
 </body>
 </html>
