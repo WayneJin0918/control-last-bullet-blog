@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="css/blog.css?v=2">
+  <link rel="stylesheet" href="css/blog.css?v=3">
 </head>
 <body>
   <div class="shell">
@@ -48,14 +48,14 @@
         </div>
 
         <figure class="fig">
-          <div class="media-card dark-gallery">
+          <div class="media-card">
             <div class="media-bar">
               <span>FIG. 01 · Visual Essay (10.0s · 1080p)</span>
-              <span class="badge">Realism → Control Fracture → Code World</span>
+              <span class="badge">Realism → Control Gap → Code World</span>
             </div>
-            <video src="assets/videos/control_last_bullet_art_10s.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+            <video src="assets/videos/control_last_bullet_art_10s.mp4?v=2" autoplay muted loop playsinline controls preload="metadata"></video>
           </div>
-          <figcaption><strong>Figure 1. From photorealistic pixel priors to code-controlled worlds.</strong> A 10-second visual essay tracing the central tension of robotic world models: pixels already look real, yet probabilistic priors drift away from strict commands—pushing causality back toward explicit geometry, physics, and executable code.</figcaption>
+          <figcaption><strong>Figure 1. From photorealistic pixel priors to code-controlled worlds.</strong> A 10-second visual essay pairing unobstructed robotic footage with its counterfactual control diagnostic and executable code-world counterpart.</figcaption>
         </figure>
 
         <p>Adding an action encoder on top of a pixel-space video prior never truly turns a probabilistic video completer into a deterministic, verifiable physical world. Understanding why requires looking at how the field got here, where pure conditioned video breaks down, and what the newest generation of code-driven world models does differently.</p>
@@ -334,49 +334,62 @@
 
         <figure class="fig">
           <div class="matrix-wrap">
+            <p class="matrix-k">TABLE 01 · EMBODIED WORLD MODEL PARADIGMS</p>
             <table class="matrix">
               <thead>
                 <tr>
                   <th>Paradigm</th>
-                  <th>Control Determinism</th>
+                  <th>Control</th>
                   <th>Off-Screen State</th>
                   <th>Contact Physics</th>
-                  <th>Verifiable Success</th>
-                  <th>Visual Realism</th>
+                  <th>Verifiable</th>
+                  <th>Realism</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Conditioned Video WMs</strong><span class="model-sub">IRASim, DreamGen, DreamDojo, Echo-RoboWorld</span></td>
-                  <td class="warn">Soft / prior-bound</td>
-                  <td class="warn">Drifts / forgotten</td>
-                  <td class="warn">Implicit pixels</td>
-                  <td class="warn">Unknown</td>
-                  <td class="up">Very high</td>
+                  <td>
+                    <span class="paradigm-name">Conditioned Video WMs</span>
+                    <span class="model-sub">IRASim · DreamGen · DreamDojo · Echo-RoboWorld</span>
+                  </td>
+                  <td><span class="status-pill bad"><span class="dot"></span>Soft / Prior</span></td>
+                  <td><span class="status-pill bad"><span class="dot"></span>Drifts</span></td>
+                  <td><span class="status-pill bad"><span class="dot"></span>Implicit Pixels</span></td>
+                  <td><span class="status-pill bad"><span class="dot"></span>Unknown</span></td>
+                  <td><span class="status-pill good"><span class="dot"></span>Very High</span></td>
                 </tr>
                 <tr>
-                  <td><strong>Code-Brain + Video Renderer</strong><span class="model-sub">Code World Model 1/2, Programmable WM</span></td>
-                  <td class="up">High (rule/OBB proxy)</td>
-                  <td class="up">Exact state dict</td>
-                  <td class="flat">Coarse / scripted</td>
-                  <td class="up">Logical assertions</td>
-                  <td class="up">Very high</td>
+                  <td>
+                    <span class="paradigm-name">Code-Brain + Video Renderer</span>
+                    <span class="model-sub">Code World Model 1/2 · Programmable WM</span>
+                  </td>
+                  <td><span class="status-pill good"><span class="dot"></span>Rule / OBB</span></td>
+                  <td><span class="status-pill good"><span class="dot"></span>Exact Dict</span></td>
+                  <td><span class="status-pill mid"><span class="dot"></span>Coarse / Script</span></td>
+                  <td><span class="status-pill good"><span class="dot"></span>Assertions</span></td>
+                  <td><span class="status-pill good"><span class="dot"></span>Very High</span></td>
+                </tr>
+                <tr class="featured">
+                  <td>
+                    <span class="paradigm-name">Agentic Real-to-Sim Twins</span>
+                    <span class="model-sub">Narcissus · WorldMirror</span>
+                  </td>
+                  <td><span class="status-pill good"><span class="dot"></span>Deterministic</span></td>
+                  <td><span class="status-pill good"><span class="dot"></span>Exact 3D</span></td>
+                  <td><span class="status-pill good"><span class="dot"></span>Rigid + Soft</span></td>
+                  <td><span class="status-pill good"><span class="dot"></span>Calibrated</span></td>
+                  <td><span class="status-pill good"><span class="dot"></span>Path-Traced</span></td>
                 </tr>
                 <tr>
-                  <td><strong>Agentic Real-to-Sim Twins</strong><span class="model-sub">Narcissus, WorldMirror</span></td>
-                  <td class="up">Deterministic</td>
-                  <td class="up">Exact 3D scene</td>
-                  <td class="up">Unified rigid + soft</td>
-                  <td class="up">Physical + calibrated</td>
-                  <td class="up">Path-traced / 3DGS</td>
-                </tr>
-                <tr>
-                  <td><strong>Programmatic Symbolic WMs</strong><span class="model-sub">WorldCoder</span></td>
-                  <td class="up">Deterministic</td>
-                  <td class="up">Exact variables</td>
-                  <td class="flat">Domain-level</td>
-                  <td class="up">Executable reward</td>
-                  <td class="flat">Symbolic / abstract</td>
+                  <td>
+                    <span class="paradigm-name">Programmatic Symbolic WMs</span>
+                    <span class="model-sub">WorldCoder</span>
+                  </td>
+                  <td><span class="status-pill good"><span class="dot"></span>Deterministic</span></td>
+                  <td><span class="status-pill good"><span class="dot"></span>Exact Vars</span></td>
+                  <td><span class="status-pill mid"><span class="dot"></span>Domain-Level</span></td>
+                  <td><span class="status-pill good"><span class="dot"></span>Code Reward</span></td>
+                  <td><span class="status-pill mid"><span class="dot"></span>Symbolic</span></td>
                 </tr>
               </tbody>
             </table>
