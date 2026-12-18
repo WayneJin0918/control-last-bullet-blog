@@ -5,464 +5,276 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Control Is the Last Bullet Killing Conditioned Video World Models</title>
   <meta name="description" content="Written after the release of Echo-RoboWorld: why visual realism stopped being the bottleneck, and why embodied world models are pivoting toward code-controlled worlds.">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="css/blog.css?v=3">
+  <link rel="stylesheet" href="css/blog.css?v=4">
 </head>
 <body>
-  <div class="shell">
-    <nav class="toc" aria-label="Contents">
-      <p class="toc-k">Contents</p>
+  <div class="ar-shell">
+    <header class="ar-head" id="top">
+      <div class="ar-crumb">
+        <b><a href="https://waynejin0918.github.io/echo-roboworld-page" target="_blank" rel="noopener">Echo-RoboWorld</a></b>
+        <span>›</span>
+        <span>Research Note</span>
+      </div>
+
+      <div class="ar-eyebrow">
+        <span>Dec 18, 2026</span>
+        <a class="pill" href="https://github.com/WayneJin0918/Echo-RoboWorld" target="_blank" rel="noopener">Embodied World Models</a>
+      </div>
+
+      <h1>Control Is the Last Bullet Killing Conditioned Video World Models</h1>
+      <p class="ar-standfirst">Written after the release of <a href="https://waynejin0918.github.io/echo-roboworld-page" target="_blank" rel="noopener">Echo-RoboWorld</a> (<a href="https://github.com/WayneJin0918/Echo-RoboWorld" target="_blank" rel="noopener">GitHub</a>).</p>
+
+      <div class="ar-authors">
+        <span>By Weiyang Jin</span>
+        <span class="dot-sep">·</span>
+        <span>The University of Hong Kong</span>
+        <span class="dot-sep">·</span>
+        <a class="repo-link" href="https://waynejin0918.github.io/echo-roboworld-page" target="_blank" rel="noopener">Project Page ↗</a>
+        <a class="repo-link" href="https://github.com/WayneJin0918/Echo-RoboWorld" target="_blank" rel="noopener">Echo-RoboWorld Repo ↗</a>
+      </div>
+    </header>
+
+    <aside class="ar-toc" aria-label="Contents">
+      <h3>Contents</h3>
       <ol>
-        <li><a href="#top">Introduction</a></li>
-        <li><a href="#waves">Three waves of world models</a></li>
-        <li><a href="#why-control">Why control breaks video WMs</a></li>
-        <li><a href="#code-worlds">The rise of code-controlled worlds</a></li>
-        <li><a href="#endgame">The hybrid endgame</a></li>
-        <li><a href="#conclusion">Conclusion</a></li>
+        <li><a href="#top">Overview</a></li>
+        <li><a href="#waves">1. Three waves</a></li>
+        <li><a href="#why-control">2. Why control breaks video WMs</a></li>
+        <li><a href="#code-worlds">3. Code-controlled worlds</a></li>
+        <li><a href="#endgame">4. The hybrid endgame</a></li>
+        <li><a href="#conclusion">Takeaways</a></li>
         <li><a href="#references">References</a></li>
-        <li><a href="#cite">Cite</a></li>
+        <li><a href="#cite">Citation</a></li>
       </ol>
-    </nav>
+    </aside>
 
-    <main class="page">
-      <header class="mast">
-        <p class="date">18 Dec 2026</p>
-        <a class="tag-pill" href="https://github.com/WayneJin0918/Echo-RoboWorld" target="_blank" rel="noopener">
-          <span class="tag-dot"></span>
-          <span>Research Essay · Embodied World Models</span>
-        </a>
-      </header>
+    <main class="ar-main">
+      <figure class="ar-video" id="overview">
+        <canvas data-director="control-board" width="1920" height="1080" role="img" aria-label="Isometric 8x8 board animation comparing four capability strata across Video Prior, Action-Conditioned Video, Code + Render, and Code + Physics worlds"></canvas>
+        <span class="ar-video-hint">Click to pause / resume</span>
+        <figcaption><strong>Overview.</strong> Schematic capability coverage across four control strata on an 8×8 board (16 scenarios per stratum): appearance, coarse motion, persistent off-screen state, and verified contact physics. Pure video priors solve appearance, action-conditioned video stalls at the control ceiling, and code-controlled physics worlds close the remaining strata.</figcaption>
+      </figure>
 
-      <article>
-        <h1 id="top">Control Is the Last Bullet Killing Conditioned Video World Models</h1>
-        <p class="subtitle">Written after the release of <a href="https://waynejin0918.github.io/echo-roboworld-page" target="_blank" rel="noopener">Echo-RoboWorld</a> (<a href="https://github.com/WayneJin0918/Echo-RoboWorld" target="_blank" rel="noopener">GitHub</a>).</p>
-        <p class="byline">Weiyang Jin · The University of Hong Kong</p>
+      <p>For the past two years, embodied AI has been captivated by a clean promise: once video foundation models become photorealistic enough, we can condition them on robot actions, turn them into universal simulators, and mint unlimited training data for generalist policies. Hands, lighting, cloth, and tabletop clutter already look remarkably convincing. Yet once you try to rely on a conditioned video model as a closed-loop simulator or a precision policy engine, the cracks appear almost immediately—not in how the video <em>looks</em>, but in whether it actually <em>obeys</em>.</p>
 
-        <p>For the past two years, embodied AI has been captivated by a clean promise: once video foundation models become photorealistic enough, we can condition them on robot actions, turn them into universal simulators, and mint unlimited training data for generalist policies. Hands, lighting, cloth, and tabletop clutter already look remarkably convincing. Yet once you try to rely on a conditioned video model as a closed-loop simulator or a precision policy engine, the cracks appear almost immediately—not in how the video <em>looks</em>, but in whether it actually <em>obeys</em>.</p>
+      <div class="ar-callout">
+        <p><strong>Core thesis.</strong> Visual realism in video generation is already good enough to fool the human eye. The permanent bottleneck for robotics is <strong>control</strong> and <strong>instruction following</strong>—and control may be the final bullet that caps the ceiling of pure conditioned video world models.</p>
+      </div>
 
-        <div class="callout">
-          <p><strong>Core thesis.</strong> Visual realism in video generation is already good enough to fool the human eye. The permanent bottleneck for robotics is <strong>control</strong> and <strong>instruction following</strong>—and that bottleneck may be the last bullet that caps the ceiling of pure conditioned video world models.</p>
-        </div>
+      <p>Adding an action encoder on top of a pixel-space video prior never truly turns a probabilistic video completer into a deterministic, verifiable physical world. Understanding why requires looking at how the field got here, where pure conditioned video breaks down, and what the newest generation of code-driven world models does differently.</p>
 
-        <figure class="fig">
-          <div class="media-card dark-gallery">
-            <div class="media-bar">
-              <span>FIG. 01 · Visual Essay (10.0s · 8×8 Collective Convergence)</span>
-              <span class="badge">64 Control Streams → Unified Structured Core</span>
-            </div>
-            <video src="assets/videos/control_last_bullet_art_10s.mp4?v=4" autoplay muted loop playsinline controls preload="metadata"></video>
-          </div>
-          <figcaption><strong>Figure 1. Sixty-four robotic control streams converging into a unified structured core.</strong> An 8×8 kinetic mosaic of bimanual real-robot and simulated rollouts converging simultaneously along radial control filaments, pulsed by a synchronized geometric wireframe wave.</figcaption>
-        </figure>
+      <section id="waves">
+        <h2>1. Three waves of embodied world models</h2>
 
-        <p>Adding an action encoder on top of a pixel-space video prior never truly turns a probabilistic video completer into a deterministic, verifiable physical world. Understanding why requires looking at how the field got here, where pure conditioned video breaks down, and what the newest generation of code-driven world models does differently.</p>
-
-        <h2 id="waves"><span class="sec-num">01</span>Three waves of embodied world models</h2>
-
-        <p>To understand why the field is hitting this wall now, it helps to view embodied world models as three distinct waves:</p>
+        <p>To see why the field is hitting this wall now, it helps to trace embodied world models across three distinct waves:</p>
 
         <p><strong>Wave 1: Latent dynamics and early pixel predictors.</strong> <em>World Models</em> <a class="cite" href="#ref-2">2</a>, <em>PlaNet</em> <a class="cite" href="#ref-3">3</a>, the <em>Dreamer</em> family <a class="cite" href="#ref-4">4</a>, and <em>Visual Foresight</em> <a class="cite" href="#ref-5">5</a> established that agents can plan and optimize policies inside learned transition dynamics. Their limitation was equally clear: low-resolution, blurry rollouts that could not capture real-world object geometry or transfer to high-dimensional visual manipulation.</p>
 
-        <p><strong>Wave 2: Video foundation priors meet robotics.</strong> Large-scale diffusion and flow-matching video models changed the visual equation overnight. <em>UniSim</em> <a class="cite" href="#ref-6">6</a>, <em>Genie</em> <a class="cite" href="#ref-7">7</a>, <em>IRASim</em> <a class="cite" href="#ref-8">8</a>, <em>Cosmos</em> <a class="cite" href="#ref-9">9</a>, <em>DreamGen</em> <a class="cite" href="#ref-10">10</a>, <em>Grounded-Dreamer</em> <a class="cite" href="#ref-11">11</a>, <em>Ctrl-World</em> <a class="cite" href="#ref-12">12</a>, <em>DreamDojo</em> <a class="cite" href="#ref-13">13</a>, and our own <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a> demonstrated that internet-scale video priors can render rich multi-embodiment robot futures. Some approaches generate videos from task text and recover actions afterward via inverse dynamics; others condition directly on poses, latent actions, or projected end-effector trajectories.</p>
+        <p><strong>Wave 2: Video foundation priors meet robotics.</strong> Large-scale diffusion and flow-matching video models changed the visual equation overnight. <em>UniSim</em> <a class="cite" href="#ref-6">6</a>, <em>Genie</em> <a class="cite" href="#ref-7">7</a>, <em>IRASim</em> <a class="cite" href="#ref-8">8</a>, <em>Cosmos</em> <a class="cite" href="#ref-9">9</a>, <em>DreamGen</em> <a class="cite" href="#ref-10">10</a>, <em>Grounded-Dreamer</em> <a class="cite" href="#ref-11">11</a>, <em>Ctrl-World</em> <a class="cite" href="#ref-12">12</a>, <em>DreamDojo</em> <a class="cite" href="#ref-13">13</a>, and our own <em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a> showed that internet-scale video priors can render rich multi-embodiment robot futures. Some generate videos from task text and recover actions afterward via inverse dynamics; others condition directly on poses, latent actions, or projected end-effector trajectories.</p>
 
-        <p><strong>Wave 3: Executable and code-controlled worlds.</strong> Over the past year, a third wave has formed in direct response to Wave 2's control ceiling. Rather than asking a single pixel denoiser to simultaneously represent persistent world state, contact mechanics, long-horizon rules, and camera optics, systems such as <em>WorldCoder</em> <a class="cite" href="#ref-14">14</a>, <em>Code World Model</em> <a class="cite" href="#ref-15">15</a> <a class="cite" href="#ref-16">16</a>, <em>Programmable World Model</em> <a class="cite" href="#ref-17">17</a>, <em>WorldMirror</em> <a class="cite" href="#ref-18">18</a>, and <em>Narcissus</em> <a class="cite" href="#ref-19">19</a> put <strong>executable code and explicit state engines</strong> back in charge of causality—leaving graphics or generative video to handle appearance.</p>
+        <p><strong>Wave 3: Executable and code-controlled worlds.</strong> Over the past year, a third wave has emerged directly in response to Wave 2's control ceiling. Rather than asking a single pixel denoiser to simultaneously represent persistent world state, contact mechanics, long-horizon rules, and camera optics, systems such as <em>WorldCoder</em> <a class="cite" href="#ref-14">14</a>, <em>Code World Model</em> <a class="cite" href="#ref-15">15</a> <a class="cite" href="#ref-16">16</a>, <em>Programmable World Model</em> <a class="cite" href="#ref-17">17</a>, <em>WorldMirror</em> <a class="cite" href="#ref-18">18</a>, and <em>Narcissus</em> <a class="cite" href="#ref-19">19</a> put <strong>executable code and explicit state engines</strong> back in charge of causality—leaving graphics or generative video to handle appearance.</p>
+      </section>
 
-        <h2 id="why-control"><span class="sec-num">02</span>Why control breaks conditioned video models</h2>
+      <section id="why-control">
+        <h2>2. Why control breaks conditioned video models</h2>
 
-        <p>The failure of conditioned video models on fine-grained robotic control is not a matter of needing slightly larger backbones or cleaner datasets. It is structural. Every time you push a conditioned video model toward real robotics deployment, four failure modes surface in sequence (click any layer to inspect):</p>
+        <p>The failure of conditioned video models on fine-grained robotic control is not an accidental engineering bug that disappears with larger backbones. It is structural. Push any conditioned video model toward closed-loop robotics deployment and four failure modes appear in sequence (click any row to inspect):</p>
 
-        <figure class="fig fig-stack">
-          <ol class="stack">
-            <li class="on">
-              <span class="k">01 · Prior Override</span>
-              <span class="v">Probabilistic completion fights deterministic execution</span>
-              <p class="why">A video model fits \(p(v_{1:T}\mid v_0, c)\) over natural video manifolds. Its strongest instinct is to hallucinate the most plausible continuation—so when a command asks the arm to halt mid-grasp, reverse, or follow an unusual contact timing, visual and language priors routinely override the control signal.</p>
-            </li>
-            <li>
-              <span class="k">02 · Speed Decay</span>
-              <span class="v">Distillation preserves visual polish while quietly dropping control</span>
-              <p class="why">Making a video world model fast enough to serve as a data platform requires sparse attention and few-step distillation. Under compression, textures and backgrounds survive easily, while subtle action responsiveness and contact timing are the first signals the student discards.</p>
-            </li>
-            <li>
-              <span class="k">03 · Pixel–Physics</span>
-              <span class="v">Pixel losses reward static backgrounds, not contact mechanics</span>
-              <p class="why">Whole-frame velocity or reconstruction losses do not enforce rigid-body non-penetration, friction cones, or deformable tension. A gripper can appear visually close to an object while the physical grasp is completely ambiguous—especially under single-view occlusion.</p>
-            </li>
-            <li>
-              <span class="k">04 · Unverified</span>
-              <span class="v">A generated video never certifies whether the task succeeded</span>
-              <p class="why">Even when source actions are preserved exactly, a video generator renders an imagined visual rollout rather than executing a physics state machine. Task success remains structurally unknown unless an external solver or real robot verifies it.</p>
-            </li>
-          </ol>
-        </figure>
-
-        <figure class="fig">
-          <div class="svg-card">
-            <svg viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Realism, Speed, and Control tradeoff triangle for world models">
-              <defs>
-                <linearGradient id="triFill" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#f8eae7" stop-opacity="0.7"/>
-                  <stop offset="55%" stop-color="#f9f7f2" stop-opacity="0.4"/>
-                  <stop offset="100%" stop-color="#e6f0eb" stop-opacity="0.85"/>
-                </linearGradient>
-                <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#a84232"/>
-                </marker>
-                <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2f5c4b"/>
-                </marker>
-              </defs>
-
-              <!-- Subtle top label -->
-              <text x="16" y="22" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#928a7d" letter-spacing="0.1em">FIG. 02 · THE REALISM–SPEED–CONTROL IMPOSSIBLE TRIANGLE</text>
-
-              <!-- Left: Triangle Schematic -->
-              <polygon points="240,56 76,292 404,292" fill="url(#triFill)" stroke="#cfc6b6" stroke-width="1.5"/>
-              <!-- Inner reference lines -->
-              <line x1="240" y1="56" x2="240" y2="292" stroke="#e2dcd0" stroke-width="1" stroke-dasharray="4 4"/>
-              <line x1="158" y1="174" x2="322" y2="174" stroke="#e2dcd0" stroke-width="1" stroke-dasharray="4 4"/>
-
-              <!-- Vertices -->
-              <circle cx="240" cy="56" r="4.5" fill="#1e1b18"/>
-              <text x="240" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1e1b18">VISUAL REALISM</text>
-
-              <circle cx="76" cy="292" r="4.5" fill="#a84232"/>
-              <text x="76" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#a84232">ROLLOUT SPEED</text>
-
-              <circle cx="404" cy="292" r="4.5" fill="#2f5c4b"/>
-              <text x="404" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2f5c4b">DETERMINISTIC CONTROL</text>
-
-              <!-- Plotted Model Points -->
-              <!-- Slow Teacher Video WM -->
-              <circle cx="256" cy="116" r="6" fill="#a84232"/>
-              <text x="270" y="114" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#3a352e">Teacher Video WM</text>
-              <text x="270" y="128" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#6c655a">40-step ODE · high realism</text>
-
-              <!-- Distilled Student Video WM + arrow -->
-              <path d="M 248,122 Q 198,152 162,216" fill="none" stroke="#a84232" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrW)"/>
-              <circle cx="156" cy="224" r="6" fill="#a84232" fill-opacity="0.25" stroke="#a84232" stroke-width="2"/>
-              <text x="106" y="206" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#a84232">distillation</text>
-              <text x="169" y="228" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#a84232">Few-Step Student</text>
-              <text x="169" y="242" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#6c655a">sharp pixels · control decays</text>
-
-              <!-- Symbolic Code WM -->
-              <circle cx="352" cy="264" r="6" fill="#2f5c4b" fill-opacity="0.25" stroke="#2f5c4b" stroke-width="2"/>
-              <text x="266" y="274" font-family="Inter, sans-serif" font-size="11" font-weight="500" fill="#6c655a">WorldCoder</text>
-
-              <!-- Right Side: Decoupled Escape Box -->
-              <rect x="466" y="64" width="336" height="228" rx="10" fill="#f9f7f2" stroke="#2f5c4b" stroke-width="1.5"/>
-              <text x="488" y="92" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#2f5c4b" letter-spacing="0.08em">BREAKING THE TRIANGLE</text>
-              <text x="488" y="116" font-family="Source Serif 4, Georgia, serif" font-size="17" font-weight="600" fill="#1e1b18">Decouple Physics from Optics</text>
-
-              <line x1="488" y1="130" x2="780" y2="130" stroke="#e2dcd0" stroke-width="1"/>
-
-              <circle cx="496" cy="154" r="4" fill="#2f5c4b"/>
-              <text x="510" y="158" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1e1b18">Control + Speed → Code &amp; Solver</text>
-              <text x="510" y="175" font-family="Inter, sans-serif" font-size="11.5" fill="#6c655a">Deterministic stepping, exact off-screen state,</text>
-              <text x="510" y="190" font-family="Inter, sans-serif" font-size="11.5" fill="#6c655a">and unified rigid + deformable contact.</text>
-
-              <circle cx="496" cy="218" r="4" fill="#a84232"/>
-              <text x="510" y="222" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1e1b18">Realism → Path Tracing / Video Skin</text>
-              <text x="510" y="239" font-family="Inter, sans-serif" font-size="11.5" fill="#6c655a">Conditioned strictly on authoritative 3D state</text>
-              <text x="510" y="254" font-family="Inter, sans-serif" font-size="11.5" fill="#6c655a">(Narcissus, Code World Model, WorldMirror).</text>
-
-              <!-- Connecting arrow from triangle to escape box -->
-              <path d="M 380,174 C 414,174 432,174 458,174" fill="none" stroke="#2f5c4b" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
-            </svg>
-          </div>
-          <figcaption><strong>Figure 2. Why pure pixel world models cannot escape the tradeoff.</strong> Accelerating a neural video model pulls it away from deterministic control before it visibly hurts appearance. Decoupled code-and-physics worlds break the triangle by assigning control and appearance to separate engines.</figcaption>
-        </figure>
+        <ul class="failure-list">
+          <li class="on">
+            <span class="k">01 · Prior Override</span>
+            <span class="v">Probabilistic completion fights deterministic execution</span>
+            <p class="why">A video model fits \(p(v_{1:T}\mid v_0, c)\) over natural video manifolds. Its strongest instinct is to hallucinate the most plausible continuation—so when a command asks the arm to halt mid-grasp, reverse, or alter contact timing, visual and language priors routinely override the control signal.</p>
+          </li>
+          <li>
+            <span class="k">02 · Speed Decay</span>
+            <span class="v">Distillation preserves visual polish while quietly dropping control</span>
+            <p class="why">Making a video world model fast enough to run at data-platform scale requires sparse attention and few-step distillation. Under compression, textures and backgrounds survive easily, while subtle action responsiveness and contact timing are the first signals discarded.</p>
+          </li>
+          <li>
+            <span class="k">03 · Pixel–Physics</span>
+            <span class="v">Pixel losses reward static backgrounds, not contact mechanics</span>
+            <p class="why">Whole-frame velocity or reconstruction losses do not enforce rigid-body non-penetration, friction cones, or deformable tension. A gripper can look visually close to an object while the physical grasp remains completely ambiguous under single-view occlusion.</p>
+          </li>
+          <li>
+            <span class="k">04 · Unverified</span>
+            <span class="v">A generated video never certifies whether the task succeeded</span>
+            <p class="why">Even when source actions are preserved exactly, a video generator renders an imagined visual rollout rather than executing a physics state machine. Task success remains structurally unknown unless an external solver or real robot verifies it.</p>
+          </li>
+        </ul>
 
         <h3>Fighting the visual prior in practice</h3>
 
-        <p>This tension shows up immediately in practice. Global action conditioning routinely produces crisp videos that ignore where the hands are supposed to move. Even when trajectories are projected directly into spatial feature maps and captions are stripped of motion verbs (Figure 3), standard video metrics still paint an overly rosy picture.</p>
+        <p>Global action conditioning routinely produces sharp videos that ignore where the hands should move. Even when trajectories are projected directly into spatial feature maps and captions are stripped of motion verbs (Figure 1), standard video metrics still paint an overly rosy picture.</p>
 
-        <figure class="fig">
-          <div class="media-card padded-mat">
-            <div class="media-bar">
-              <span>FIG. 03 · Spatial EEF Conditioning &amp; Decoupled Captions</span>
-              <span class="badge">Fighting the Visual Prior</span>
-            </div>
-            <div class="img-wrap">
-              <img src="assets/images/fig_control.png" alt="Spatial EEF conditioning showing projected hand trajectories, Gaussian heatmaps, and gripper aperture alignment across frames.">
-            </div>
-          </div>
-          <figcaption><strong>Figure 3. How hard you have to push a video prior just to make it listen.</strong> Even with spatial end-effector projections and motion-free captions (<em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a>), strict adherence to subtle commands remains a constant tug-of-war against the visual prior.</figcaption>
+        <figure class="poster" id="fig-eef">
+          <img src="assets/images/fig_control.png" alt="Spatial end-effector conditioning showing projected hand paths, heatmaps, and gripper aperture alignment across frames.">
+          <figcaption><strong>Figure 1.</strong> Pushing a video prior to respect local hand motion: projected spatial end-effector trajectories, gripper aperture curves, and verb-stripped captions (<em>Echo-RoboWorld</em> <a class="cite" href="#ref-1">1</a>). Even with strong spatial conditioning, strict obedience under counterfactual commands remains a constant tug-of-war against the prior.</figcaption>
         </figure>
 
-        <p>The sharpest diagnostic is <strong>counterfactual intervention</strong>: holding the initial frame, caption, and random noise fixed while replacing the recorded trajectory with a <em>stationary</em> or <em>reversed</em> command. Checkpoints that look fluid on normal rollouts still drift forward on their own visual inertia. Worse, once you distill multi-step teachers into fast few-step students for practical throughput, visual sharpness largely survives—yet measurable responsiveness to counterfactual commands drops sharply.</p>
+        <p>The clearest diagnostic is <strong>counterfactual intervention</strong>: holding the initial frame, caption, and random noise fixed while replacing the recorded trajectory with a <em>stationary</em> or <em>reversed</em> command. Checkpoints that look fluid on normal rollouts still drift forward on visual inertia. Worse, once you compress multi-step teachers into fast few-step students for high-throughput generation, visual diversity scales cleanly for pretraining while measurable counterfactual control collapses (Figure 2).</p>
 
-        <h3>The empirical ceiling: visual diversity helps, until unverified physics hurts</h3>
-
-        <p>Because a video generator renders an imagined future rather than executing a physics solver, whether a grasp actually held remains structurally unknown. Downstream training exposes that exact boundary: synthetic video scales cleanly for large-scale pretraining diversity, yet in closed-loop fine-tuning (Figure 4) it hits a clear dose-dependent ceiling—low quotas improve both clean (+52 Elo) and randomized (+123 Elo) performance, and moderate quotas maximize randomized robustness (+223 Elo), but pushing further steadily erodes clean execution precision.</p>
-
-        <figure class="fig">
-          <div class="media-card padded-mat">
-            <div class="media-bar">
-              <span>FIG. 04 · Closed-Loop RoboTwin Fine-Tuning Dose Curve</span>
-              <span class="badge warn">The Ceiling in Numbers</span>
-            </div>
-            <div class="img-wrap">
-              <img src="assets/images/fig_robotwin_sft_bars.png" alt="Closed-loop RoboTwin SFT Elo gains across 20%, 40%, 60%, and 80% synthetic head view substitution for clean and randomized evaluation.">
-            </div>
-          </div>
-          <figcaption><strong>Figure 4. The ceiling of conditioned video data in closed-loop SFT.</strong> Replacing 20% of simulator head views improves clean Elo (+52), and 60% maximizes randomized robustness (+223), but higher quotas erode clean execution as unverified contact physics displaces grounded demonstrations.</figcaption>
+        <figure class="poster" id="fig-scale-control">
+          <svg id="svg-scale-control" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual-panel chart showing pretraining diversity monotonically lowers held-out action loss while few-step distilled students fall far short of the 0.5 dB counterfactual control gate"></svg>
+          <figcaption><strong>Figure 2.</strong> Two sides of the same system (hover bars and points for details). <strong>Left:</strong> Expanding distinct synthetic pretraining windows from 10k to 982k at fixed optimizer updates monotonically reduces held-out action loss by 70%. <strong>Right:</strong> Under few-step distillation for throughput, counterfactual true-vs-stationary action contrast stalls an order of magnitude below the +0.50 dB gate.</figcaption>
         </figure>
 
-        <figure class="fig">
+        <h3>The empirical ceiling in closed-loop fine-tuning</h3>
+
+        <p>Because a video generator renders an imagined future rather than running a physics solver, whether a grasp actually held remains structurally unknown. Closed-loop RoboTwin policy fine-tuning (Figure 3) exposes that exact boundary: replacing 20% of simulator head views boosts both clean (+52 Elo) and randomized (+123 Elo) performance, and 60% maximizes randomized robustness (+223 Elo)—but displacing too many grounded simulator demonstrations steadily erodes clean execution precision.</p>
+
+        <figure class="poster" id="fig-sft-dose">
+          <svg id="svg-sft-dose" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grouped bar chart of closed-loop RoboTwin SFT Elo gains across 20%, 40%, 60%, and 80% synthetic head view quotas"></svg>
+          <figcaption><strong>Figure 3.</strong> Closed-loop RoboTwin SFT Elo delta relative to simulator-only training (hover each bar for details). Conditioned video is a powerful visual diversification engine at low-to-moderate doses, but hits a clear precision ceiling once unverified synthetic views displace grounded physics.</figcaption>
+        </figure>
+
+        <figure class="poster" id="fig-two-faces">
           <div class="media-grid">
-            <div class="media-card dark-gallery">
-              <div class="media-bar">
-                <span>Zero-EEF Human Ego (OOD)</span>
-                <span class="badge">Prior Shines</span>
+            <div class="media-pane">
+              <div class="media-pane-head">
+                <span>ZERO-EEF HUMAN EGO (OOD)</span>
+                <span class="chip">Prior Shines</span>
               </div>
               <video src="assets/videos/ego4d_ood_human_ego.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
             </div>
-            <div class="media-card dark-gallery">
-              <div class="media-bar">
-                <span>Closed-Loop RoboTwin Execution</span>
-                <span class="badge warn">Precision Required</span>
+            <div class="media-pane">
+              <div class="media-pane-head">
+                <span>CLOSED-LOOP ROBOTWIN</span>
+                <span class="chip warn">Precision Required</span>
               </div>
               <video src="assets/videos/robotwin_sim_pick_dual_bottles.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
             </div>
           </div>
-          <figcaption><strong>Figure 5. Two faces of video world models.</strong> Left: Without any action input, the video prior generalizes effortlessly to out-of-domain Ego4D human manipulation. Right: Closed-loop dual-bottle grasping demands exact contact geometry and verifiable physical outcomes—precisely where pure pixel generation hits its ceiling.</figcaption>
+          <figcaption><strong>Figure 4.</strong> Two faces of video world models. <strong>Left:</strong> Without any action input, the video prior generalizes effortlessly to out-of-domain Ego4D human manipulation. <strong>Right:</strong> Closed-loop bimanual grasping requires exact contact mechanics and verifiable task outcomes—precisely where pure pixel generation hits its wall.</figcaption>
         </figure>
+      </section>
 
-        <p>Put simply, conditioned video world models are extraordinary <strong>visual augmentation and domain-randomization engines</strong>. They are not—and structurally struggle to become—deterministic, verifiable environments for precision control.</p>
+      <section id="code-worlds">
+        <h2>3. The rise of code-controlled worlds</h2>
 
-        <h2 id="code-worlds"><span class="sec-num">03</span>The rise of code-controlled worlds</h2>
+        <p>If control and instruction following are the fatal bottlenecks of pure pixel world models, the direct fix is to stop storing world state inside opaque diffusion weights. Across 2024–2026, three converging lines of work have begun replacing implicit pixel dynamics with <strong>code-controlled worlds</strong>:</p>
 
-        <p>If control and instruction following are the fatal bottlenecks of pure pixel world models, the logical move is to stop asking a neural denoiser to hold world state in its weights. Across 2024–2026, three converging lines of research have begun replacing implicit pixel dynamics with <strong>code-controlled worlds</strong>:</p>
+        <p><strong>Programmatic symbolic world models.</strong> <em>WorldCoder</em> <a class="cite" href="#ref-14">14</a> showed that an LLM agent does not have to simulate environments in text or pixels—it can <em>write, execute, and iteratively debug Python world models</em> directly from environment interaction. Expressing transition dynamics and rewards as inspectable code delivers extreme sample efficiency and makes every modeling error patchable by editing a diff.</p>
 
-        <p><strong>1. Programmatic &amp; symbolic world models.</strong> <em>WorldCoder</em> <a class="cite" href="#ref-14">14</a> showed early on that an LLM agent does not have to simulate environments in natural language or raw pixels—it can <em>write, execute, and iteratively debug Python world models</em> directly from interaction. Representing transition dynamics and rewards as inspectable code yields dramatic sample efficiency and makes every failure debuggable by reading a diff rather than probing latent activations.</p>
+        <p><strong>Code-brain + video-renderer hybrids.</strong> In 2026, this separation scaled directly into high-resolution video. <em>Code World Model</em> <a class="cite" href="#ref-15">15</a> and <em>Code World Model 2.0</em> <a class="cite" href="#ref-16">16</a> pair a coding agent ("world brain") that maintains authoritative executable state and interaction rules with a video diffusion renderer steered by structural proxy videos—sustaining coherent rollouts up to 30 minutes. <em>Programmable World Model</em> <a class="cite" href="#ref-17">17</a> similarly compiles natural-language instructions into executable state programs that track global and <em>off-screen</em> entity attributes via state-augmented 3D oriented bounding boxes. When an object leaves the camera frame, a pure video model forgets it; a code dictionary retains its exact coordinates and properties indefinitely.</p>
 
-        <p><strong>2. Code-brain + video-renderer hybrids.</strong> In 2026, this idea scaled directly into high-resolution video generation. <em>Code World Model</em> <a class="cite" href="#ref-15">15</a> and <em>Code World Model 2.0</em> <a class="cite" href="#ref-16">16</a> separate persistent world evolution from visual rendering: a coding agent maintains authoritative executable state and interaction rules, compiling them into lightweight structural proxy streams that condition a video diffusion renderer—sustaining coherent rollouts up to 30 minutes. Similarly, <em>Programmable World Model</em> <a class="cite" href="#ref-17">17</a> translates natural-language instructions into executable programs that track global and <em>off-screen</em> entity attributes (evaluated on <em>CombatStateBench</em>), compiling state-augmented 3D oriented bounding boxes to steer a pretrained video model. When an object leaves the camera frame, a pure video model forgets it; a code dictionary remembers its exact coordinates and state indefinitely.</p>
+        <p><strong>Agentic real-to-sim digital twins for robotics.</strong> Physical manipulation demands contact-rich mechanics alongside logical state. <em>WorldMirror</em> <a class="cite" href="#ref-18">18</a> uses a coding agent to decompose in-the-wild robot videos into executable 3D world programs with support geometry and interactive assets. Most recently, <em>Narcissus</em> <a class="cite" href="#ref-19">19</a> reconstructs interactive digital twins from ordinary robot videos and known robot geometry: decoupling fast, unified rigid-and-deformable physics (plush, cables, and thin sheets under one friction solver) from offline path-traced camera optics, coupled with configurable hardware stress-testing, automated recovery, and real-feedback calibration.</p>
 
-        <p><strong>3. Agentic real-to-sim digital twins for robotics.</strong> For physical manipulation, logical state alone is not enough—you also need contact-rich physics. <em>WorldMirror</em> <a class="cite" href="#ref-18">18</a> uses a coding agent to decompose in-the-wild robot videos into executable world programs containing support geometry and interactive assets. Most recently, <em>Narcissus</em> <a class="cite" href="#ref-19">19</a> takes ordinary robot videos and known robot geometry and reconstructs full interactive digital twins for sim-to-real agent evolution: decoupling fast, unified rigid-and-deformable physics (handling plush, cables, and thin sheets in one friction solver) from offline path-traced camera optics, paired with programmable hardware stress-testing, automated recovery, and real-feedback calibration.</p>
-
-        <figure class="fig fig-paradigm" data-mode="video"
-          data-note-video="Conditioned Video WM: control enters as a soft conditioning signal competing against a strong visual prior. State is implicit, off-screen memory drifts, and task success remains unknown."
-          data-note-code="Code-Controlled World: a coding agent and physics/state engine execute commands deterministically, track off-screen variables, verify assertions, and hand structured geometry to a renderer.">
-          <div class="paradigm-shell">
-            <div class="paradigm-head">
-              <span class="paradigm-k">FIG. 06 · Interactive Paradigm Switch</span>
-              <div class="see-toggle" role="tablist">
-                <button type="button" class="on" data-mode="video">Conditioned Video WM</button>
-                <button type="button" data-mode="code">Code-Controlled World</button>
-              </div>
-            </div>
-
-            <div class="pipe-track" data-panel="video">
-              <div class="pipe-node">
-                <span class="step-k">01 · Input</span>
-                <span class="step-t">Frame + Soft Control</span>
-                <span class="step-d">Text, pose, or EEF map injected into latent space.</span>
-              </div>
-              <div class="pipe-node key">
-                <span class="step-k">02 · Bottleneck</span>
-                <span class="step-t">Pixel Diffusion Prior</span>
-                <span class="step-d">Probabilistic completion; prior can override commands.</span>
-              </div>
-              <div class="pipe-node key">
-                <span class="step-k">03 · Implicit State</span>
-                <span class="step-t">No Contact Solver</span>
-                <span class="step-d">Off-screen objects forgotten; physics only approximated.</span>
-              </div>
-              <div class="pipe-node">
-                <span class="step-k">04 · Output</span>
-                <span class="step-t"><code>success = unknown</code></span>
-                <span class="step-d">High visual realism, but unverified execution outcome.</span>
-              </div>
-            </div>
-
-            <div class="pipe-track" data-panel="code" hidden>
-              <div class="pipe-node">
-                <span class="step-k">01 · Input</span>
-                <span class="step-t">Instruction → Code</span>
-                <span class="step-d">LLM/VLM compiles scene, rules, and task assertions.</span>
-              </div>
-              <div class="pipe-node key">
-                <span class="step-k">02 · Authoritative</span>
-                <span class="step-t">Explicit State &amp; Physics</span>
-                <span class="step-d">Deterministic stepping; rigid + deformable friction solver.</span>
-              </div>
-              <div class="pipe-node key">
-                <span class="step-k">03 · Verifiable</span>
-                <span class="step-t">Assertions &amp; Recovery</span>
-                <span class="step-d">Exact slip/collision checks and off-screen state memory.</span>
-              </div>
-              <div class="pipe-node">
-                <span class="step-k">04 · Visual Skin</span>
-                <span class="step-t">Path Trace / Video Render</span>
-                <span class="step-d">Photorealistic optics conditioned on ground-truth state.</span>
-              </div>
-            </div>
-
-            <p class="see-note"></p>
-          </div>
-        </figure>
-
-        <p>Looking at the step function side by side makes the difference unmistakable:</p>
-
-        <figure class="fig fig-code">
-          <div class="code-cols">
-            <div class="code-col">
-              <header>Conditioned Video World Model</header>
+        <figure class="trace-box" id="fig-step-diff">
+          <p class="trace-issue"><strong>Execution step comparison.</strong> The shift from conditioned video generation to code-controlled worlds changes the fundamental contract of a single simulation step: soft neural guidance becomes deterministic state execution plus verifiable assertions.</p>
+          <div class="trace-cols">
+            <div class="trace-col">
+              <span class="trace-label">Conditioned Video World Model</span>
               <pre><code>for t in 1..T:
     x ~ N(0, I)
-    for σ in schedule:          # soft control competes
+    for σ in schedule:   # soft control competes
         x += Δσ · v_θ(x, σ | v_&lt;t, a_t, text)
     v_t = decode(x)
-    # state = implicit, task_success = unknown</code></pre>
+    # state = implicit, success = unknown</code></pre>
             </div>
-            <div class="code-col native">
-              <header>Code-Controlled World</header>
+            <div class="trace-col blue">
+              <span class="trace-label">Code-Controlled World</span>
               <pre><code>for t in 1..T:
     state = physics_and_rules.step(state, a_t)
     ok, diag = assert_task_constraints(state)
-    obs_t = render(state, optics=path_trace_or_video)
+    obs_t = render(state, optics=pt_or_video)
     # deterministic control, exact off-screen state</code></pre>
             </div>
           </div>
+          <figcaption>Side-by-side step contract. Decoupling authoritative state and contact physics from rendering eliminates prior override and enables verifiable closed-loop RL.</figcaption>
         </figure>
 
-        <p>Across the four active paradigms, the tradeoffs line up cleanly along the exact two axes that matter for robotics—<strong>control determinism</strong> and <strong>verifiable instruction following</strong>:</p>
+        <div class="ar-table-wrap">
+          <table class="ar-table">
+            <thead>
+              <tr>
+                <th>Paradigm</th>
+                <th>Control</th>
+                <th>Off-Screen State</th>
+                <th>Contact Physics</th>
+                <th>Verifiable</th>
+                <th>Visual Realism</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="m-title">Conditioned Video WMs</span>
+                  <span class="m-sub">IRASim · DreamGen · DreamDojo · Echo-RoboWorld</span>
+                </td>
+                <td><span class="badge-s red"><span class="d"></span>Soft / Prior</span></td>
+                <td><span class="badge-s red"><span class="d"></span>Drifts</span></td>
+                <td><span class="badge-s red"><span class="d"></span>Implicit Pixels</span></td>
+                <td><span class="badge-s red"><span class="d"></span>Unknown</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Very High</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="m-title">Code-Brain + Video Renderer</span>
+                  <span class="m-sub">Code World Model 1/2 · Programmable WM</span>
+                </td>
+                <td><span class="badge-s blue"><span class="d"></span>Rule / OBB</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Exact Dict</span></td>
+                <td><span class="badge-s grey"><span class="d"></span>Coarse / Script</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Assertions</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Very High</span></td>
+              </tr>
+              <tr class="hl">
+                <td>
+                  <span class="m-title">Agentic Real-to-Sim Twins</span>
+                  <span class="m-sub">Narcissus · WorldMirror</span>
+                </td>
+                <td><span class="badge-s blue"><span class="d"></span>Deterministic</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Exact 3D</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Rigid + Soft</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Calibrated</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Path-Traced</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="m-title">Programmatic Symbolic WMs</span>
+                  <span class="m-sub">WorldCoder</span>
+                </td>
+                <td><span class="badge-s blue"><span class="d"></span>Deterministic</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Exact Vars</span></td>
+                <td><span class="badge-s grey"><span class="d"></span>Domain-Level</span></td>
+                <td><span class="badge-s blue"><span class="d"></span>Code Reward</span></td>
+                <td><span class="badge-s grey"><span class="d"></span>Symbolic</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-        <figure class="fig">
-          <div class="matrix-wrap">
-            <p class="matrix-k">TABLE 01 · EMBODIED WORLD MODEL PARADIGMS</p>
-            <table class="matrix">
-              <thead>
-                <tr>
-                  <th>Paradigm</th>
-                  <th>Control</th>
-                  <th>Off-Screen State</th>
-                  <th>Contact Physics</th>
-                  <th>Verifiable</th>
-                  <th>Realism</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <span class="paradigm-name">Conditioned Video WMs</span>
-                    <span class="model-sub">IRASim · DreamGen · DreamDojo · Echo-RoboWorld</span>
-                  </td>
-                  <td><span class="status-pill bad"><span class="dot"></span>Soft / Prior</span></td>
-                  <td><span class="status-pill bad"><span class="dot"></span>Drifts</span></td>
-                  <td><span class="status-pill bad"><span class="dot"></span>Implicit Pixels</span></td>
-                  <td><span class="status-pill bad"><span class="dot"></span>Unknown</span></td>
-                  <td><span class="status-pill good"><span class="dot"></span>Very High</span></td>
-                </tr>
-                <tr>
-                  <td>
-                    <span class="paradigm-name">Code-Brain + Video Renderer</span>
-                    <span class="model-sub">Code World Model 1/2 · Programmable WM</span>
-                  </td>
-                  <td><span class="status-pill good"><span class="dot"></span>Rule / OBB</span></td>
-                  <td><span class="status-pill good"><span class="dot"></span>Exact Dict</span></td>
-                  <td><span class="status-pill mid"><span class="dot"></span>Coarse / Script</span></td>
-                  <td><span class="status-pill good"><span class="dot"></span>Assertions</span></td>
-                  <td><span class="status-pill good"><span class="dot"></span>Very High</span></td>
-                </tr>
-                <tr class="featured">
-                  <td>
-                    <span class="paradigm-name">Agentic Real-to-Sim Twins</span>
-                    <span class="model-sub">Narcissus · WorldMirror</span>
-                  </td>
-                  <td><span class="status-pill good"><span class="dot"></span>Deterministic</span></td>
-                  <td><span class="status-pill good"><span class="dot"></span>Exact 3D</span></td>
-                  <td><span class="status-pill good"><span class="dot"></span>Rigid + Soft</span></td>
-                  <td><span class="status-pill good"><span class="dot"></span>Calibrated</span></td>
-                  <td><span class="status-pill good"><span class="dot"></span>Path-Traced</span></td>
-                </tr>
-                <tr>
-                  <td>
-                    <span class="paradigm-name">Programmatic Symbolic WMs</span>
-                    <span class="model-sub">WorldCoder</span>
-                  </td>
-                  <td><span class="status-pill good"><span class="dot"></span>Deterministic</span></td>
-                  <td><span class="status-pill good"><span class="dot"></span>Exact Vars</span></td>
-                  <td><span class="status-pill mid"><span class="dot"></span>Domain-Level</span></td>
-                  <td><span class="status-pill good"><span class="dot"></span>Code Reward</span></td>
-                  <td><span class="status-pill mid"><span class="dot"></span>Symbolic</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <figcaption><strong>Table 1. Landscape comparison across embodied world model paradigms.</strong> Moving state and transition logic into executable code resolves control drift, off-screen memory, and unverified task outcomes simultaneously.</figcaption>
+      <section id="endgame">
+        <h2>4. The hybrid endgame</h2>
+
+        <p>Saying that control is the last bullet for <em>pure</em> conditioned video models does not mean generative video has no place in robotics. It clarifies the exact division of labor. Asking a pixel denoiser to simultaneously learn Newton's laws, track occluded objects, obey counterfactual commands, and synthesize specular highlights was always an unnatural burden.</p>
+
+        <figure class="poster" id="fig-hybrid-arch">
+          <svg id="svg-hybrid-arch" class="arch-svg" viewBox="0 0 1920 790" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive three-layer hybrid stack combining LLM/VLM code authoring, explicit physics/real-to-sim solvers, path-traced/video rendering, and real-feedback calibration"></svg>
+          <figcaption><strong>Figure 5.</strong> The three-layer hybrid stack (hover any layer for details). Code and foundation models govern instructions and assertions; explicit physics engines guarantee deterministic contact control; path tracing and generative video priors supply visual long-tail realism without faking physics.</figcaption>
         </figure>
 
-        <h2 id="endgame"><span class="sec-num">04</span>The hybrid endgame</h2>
+        <p>In this stack, every layer plays to its native strength. Foundation models already write and debug structured code far more reliably than video diffusion models obey counterfactual motor commands. Explicit physics solvers guarantee non-penetration, friction, and reproducible resets. And generative video priors—paired with path tracing—deliver visual generalization strictly downstream of ground-truth state.</p>
+      </section>
 
-        <p>Saying that control is the final bullet for <em>pure</em> conditioned video models does not mean generative video has no place in robotics. It means we finally know where video belongs in the stack. Asking a pixel denoiser to simultaneously learn Newton's laws, track occluded object states, obey counterfactual instructions, and render photorealistic specular highlights was always an unnatural burden.</p>
+      <section id="conclusion">
+        <h2>Takeaways</h2>
 
-        <p>The clean architecture separates concerns into three layers—closed by a real-feedback calibration loop:</p>
+        <p>Bolting stronger action encoders onto pixel-space video generators will not turn them into deterministic, verifiable robotic worlds. <strong>Photorealism is the entry ticket, never the moat.</strong></p>
 
-        <figure class="fig">
-          <div class="svg-card">
-            <svg viewBox="0 0 820 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-layer hybrid architecture for code-controlled robotic worlds with real-feedback calibration loop">
-              <defs>
-                <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#6c655a"/>
-                </marker>
-                <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2f5c4b"/>
-                </marker>
-              </defs>
+        <p>Conditioned video world models have already proven they can synthesize convincing robot footage and supply valuable visual diversity for pretraining and domain randomization. But robotics is fundamentally a control and verification problem. The next leap will not come from making video diffusion marginally sharper—it will come from taking causality out of opaque pixel latents and handing it to worlds governed by <strong>code</strong>.</p>
+      </section>
 
-              <text x="16" y="20" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#928a7d" letter-spacing="0.1em">FIG. 07 · HYBRID DIVISION OF LABOR (CODE + PHYSICS + APPEARANCE)</text>
-
-              <!-- Layer 1 -->
-              <rect x="16" y="36" width="668" height="74" rx="9" fill="#e6f0eb" stroke="#2f5c4b" stroke-width="1.5"/>
-              <text x="36" y="60" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#2f5c4b" letter-spacing="0.06em">LAYER 01 · INSTRUCTION FOLLOWING &amp; AUTHORING</text>
-              <text x="36" y="84" font-family="Source Serif 4, Georgia, serif" font-size="16.5" font-weight="600" fill="#1e1b18">LLM / VLM Coding Agent</text>
-              <text x="236" y="84" font-family="Inter, sans-serif" font-size="13" fill="#3a352e">Scene programs · task logic · stress suites · assertions</text>
-              <text x="36" y="101" font-family="JetBrains Mono, monospace" font-size="10" fill="#2f5c4b">WorldCoder · Code World Model · Programmable WM</text>
-
-              <!-- Down Arrow 1->2 -->
-              <line x1="350" y1="110" x2="350" y2="132" stroke="#6c655a" stroke-width="1.5" marker-end="url(#arrDark)"/>
-
-              <!-- Layer 2 -->
-              <rect x="16" y="134" width="668" height="74" rx="9" fill="#f9f7f2" stroke="#2f5c4b" stroke-width="1.5"/>
-              <text x="36" y="158" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#2f5c4b" letter-spacing="0.06em">LAYER 02 · DETERMINISTIC CONTROL &amp; PHYSICAL CAUSALITY</text>
-              <text x="36" y="182" font-family="Source Serif 4, Georgia, serif" font-size="16.5" font-weight="600" fill="#1e1b18">Executable State &amp; Real-to-Sim Physics</text>
-              <text x="352" y="182" font-family="Inter, sans-serif" font-size="13" fill="#3a352e">Unified rigid + soft friction solvers</text>
-              <text x="36" y="199" font-family="JetBrains Mono, monospace" font-size="10" fill="#2f5c4b">Narcissus · WorldMirror · Verified Contact Outcomes</text>
-
-              <!-- Down Arrow 2->3 -->
-              <line x1="350" y1="208" x2="350" y2="230" stroke="#6c655a" stroke-width="1.5" marker-end="url(#arrDark)"/>
-
-              <!-- Layer 3 -->
-              <rect x="16" y="232" width="668" height="72" rx="9" fill="#f1ede4" stroke="#cfc6b6" stroke-width="1.5"/>
-              <text x="36" y="256" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#a84232" letter-spacing="0.06em">LAYER 03 · VISUAL REALISM &amp; DOMAIN LONG-TAIL</text>
-              <text x="36" y="280" font-family="Source Serif 4, Georgia, serif" font-size="16.5" font-weight="600" fill="#1e1b18">Path Tracing &amp; Generative Video Priors</text>
-              <text x="356" y="280" font-family="Inter, sans-serif" font-size="13" fill="#3a352e">Lighting · textures · sensor noise</text>
-              <text x="36" y="296" font-family="JetBrains Mono, monospace" font-size="10" fill="#6c655a">Echo-RoboWorld · Cosmos · State-Conditioned Renderers</text>
-
-              <!-- Right Feedback Calibration Rail -->
-              <path d="M 684,171 L 732,171 L 732,73 L 692,73" fill="none" stroke="#2f5c4b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrGreen)"/>
-              <rect x="704" y="102" width="104" height="44" rx="6" fill="#ffffff" stroke="#b4cec2" stroke-width="1.2"/>
-              <text x="756" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#2f5c4b">REAL-FEEDBACK</text>
-              <text x="756" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#6c655a">CALIBRATION</text>
-            </svg>
-          </div>
-          <figcaption><strong>Figure 7. The hybrid division of labor.</strong> Code and foundation models govern instructions and verification; explicit physics and real-to-sim engines guarantee deterministic control; path tracing and generative video priors supply visual long-tail diversity without faking physics.</figcaption>
-        </figure>
-
-        <p>In this stack, every component plays to its native strength. Foundation models already write and debug code far more reliably than video diffusion models obey counterfactual motor commands. Explicit physics engines already guarantee non-penetration, friction, and reproducible resets. And generative video priors—paired with path tracing—deliver visual diversity without corrupting contact truth.</p>
-
-        <h2 id="conclusion"><span class="sec-num">05</span>Conclusion</h2>
-
-        <p>Bolting stronger action encoders onto pixel-space video generators will not turn them into deterministic, verifiable robotic worlds. Photorealism is the entry ticket, never the moat.</p>
-
-        <p>Conditioned video world models have already proven they can dream up convincing robot footage and supply rich visual diversity for pretraining and domain randomization. But robotics is fundamentally a control and verification problem. The next leap will not come from making video diffusion marginally sharper—it will come from taking causality out of opaque pixel latents and handing it to worlds governed by <strong>code</strong>.</p>
-
-        <h2 id="references"><span class="sec-num">06</span>References</h2>
+      <section id="references">
+        <h2>References</h2>
         <div class="refs">
           <ol>
             <li id="ref-1">Jin, W., Wu, H., Zhang, S., et al. <em>Action-Conditioned Video World Model as a Generalist Robotic Data Platform (Echo-RoboWorld).</em> 2026. Project page: <a href="https://waynejin0918.github.io/echo-roboworld-page">https://waynejin0918.github.io/echo-roboworld-page</a> · Code: <a href="https://github.com/WayneJin0918/Echo-RoboWorld">https://github.com/WayneJin0918/Echo-RoboWorld</a></li>
@@ -486,8 +298,10 @@
             <li id="ref-19">Cao, J., He, W., Huang, S., Ge, H., Liu, Y., Wang, J., Liu, Y., Chen, P. Y., Dong, Z., Zhu, Y., Fan, L., Han, S., and Cai, H. <em>Narcissus: Any-Video, Any-Robot Real-to-Sim for Sim-to-Real Agent Evolution.</em> arXiv:2612.26114, December 2026. <a href="https://jin-cao-tma.github.io/narcissus/">https://jin-cao-tma.github.io/narcissus/</a></li>
           </ol>
         </div>
+      </section>
 
-        <h2 id="cite"><span class="sec-num">07</span>Cite</h2>
+      <section id="cite">
+        <h2>Citation</h2>
         <div class="bib">
           <button type="button" class="bib-copy" data-copy>Copy</button>
           <pre><code>@misc{jin2026controlbullet,
@@ -500,15 +314,19 @@
   url          = {https://waynejin0918.github.io/control-last-bullet-blog/},
 }</code></pre>
         </div>
-      </article>
+      </section>
 
-      <footer class="credit">Editorial design inspired by <a href="https://wenhaochai.com/" target="_blank" rel="noopener">Wenhao Chai</a> and <a href="https://thinkingmachines.ai/blog/on-policy-distillation/" target="_blank" rel="noopener">Thinking Machines Lab</a>.</footer>
+      <footer class="ar-foot">
+        Design &amp; interactive visualization aesthetic inspired by <a href="https://wenhaochai.com/blogs/swe-pretrain.html" target="_blank" rel="noopener">Wenhao Chai</a>.
+      </footer>
     </main>
   </div>
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="js/math.js"></script>
-  <script defer src="js/ui.js"></script>
+  <script defer src="js/hero-board.js?v=1"></script>
+  <script defer src="js/posters.js?v=1"></script>
+  <script defer src="js/ui.js?v=2"></script>
 </body>
 </html>
