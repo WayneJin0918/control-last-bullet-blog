@@ -1,5 +1,5 @@
-/* Interactive 1920x1080 Blue SVG Posters (after wenhaochai.com/blogs/swe-pretrain.html)
-   Pure white background, crisp #131215 strokes, Signature Blue #1A73E8 ramp, hoverable .nt-tip tooltips. */
+/* Interactive 1920x1080 Blue SVG Posters (High-Legibility Swiss Editorial Edition)
+   Large display typography tuned for crisp readability at 760px column width (~0.4x SVG scale). */
 (function () {
   'use strict';
 
@@ -65,7 +65,7 @@
   }
 
   /* ======================================================================
-     POSTER 1: Supervision Capacity Asymmetry (Implicit Visual Loss vs Code WM)
+     POSTER 1: Bold 3-Column Supervision Asymmetry Diagram (Big, Crisp Type!)
      ====================================================================== */
   function buildSupervisionPoster() {
     var fig = document.getElementById('fig-supervision');
@@ -73,83 +73,104 @@
     if (!fig || !svg) return;
     var tip = makeTip(fig);
 
+    var defs = el('defs', {}, svg);
+    var mkB = el('marker', { id: 'arrSupB', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    el('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: BLUE }, mkB);
+
+    // Big bold header
     el('text', {
-      x: 100, y: 102, 'font-family': SANS, 'font-size': 44, 'font-weight': 600, fill: INK,
-      text: 'Why visual quality losses drown out low-capacity control'
+      x: 84, y: 100, 'font-family': SANS, 'font-size': 52, 'font-weight': 700, fill: INK,
+      text: 'Why visual losses drown out control'
     }, svg);
     el('text', {
-      x: 100, y: 148, 'font-family': SANS, 'font-size': 22, fill: DIM,
-      text: 'Implicit control supervision under pixel/latent reconstruction vs. explicit execution in code-controlled worlds'
+      x: 84, y: 156, 'font-family': SANS, 'font-size': 30, fill: DIM,
+      text: 'Gradient budget under implicit pixel objectives vs. decoupled code execution'
     }, svg);
-    el('line', { x1: 100, y1: 184, x2: 1820, y2: 184, stroke: GHOST, 'stroke-width': 1.5 }, svg);
+    el('line', { x1: 84, y1: 192, x2: 1836, y2: 192, stroke: GHOST, 'stroke-width': 2 }, svg);
 
-    var rows = [
-      {
-        y: 224, title: '01 · STANDARD CONDITIONED VIDEO MODEL',
-        desc: 'Trained purely with pixel / latent velocity loss — control is supervised only implicitly',
-        badge: 'DROWNED BY VISUAL REDUNDANCY', col: RED, bg: RED_SOFT, vf: 0.88, code: false,
-        tip: '<b>Implicit Visual Loss</b><div class="nt-sub">Static backgrounds, lighting, and textures dominate frame entropy. A compact action vector receives a tiny fraction of the gradient and is easily overridden by visual priors.</div>'
-      },
-      {
-        y: 472, title: '02 · + AUXILIARY CONTROL SUPERVISION',
-        desc: 'Spatial trajectory maps, weighted contact-region losses, motion-free captions',
-        badge: 'STILL PATCHING A VISUAL OBJECTIVE', col: AMBER, bg: AMBER_SOFT, vf: 0.70, code: false,
-        tip: '<b>Auxiliary Control Losses (Patch)</b><div class="nt-sub">Explicitly upweighting end-effector regions and stripping motion verbs improves responsiveness, but still operates inside a probabilistic pixel objective that degrades under distillation.</div>'
-      },
-      {
-        y: 720, title: '03 · CODE VIDEO / CODE WORLD MODEL',
-        desc: 'Executable code & unified physics step first — visual rendering sits strictly downstream',
-        badge: 'DETERMINISTIC CONTROL · ROOT FIX', col: BLUE_DARK, bg: BLUE_TINT, vf: 0.0, code: true,
-        tip: '<b>Code-Controlled World (Root Fix)</b><div class="nt-sub">Control never competes with pixel gradients. State, off-screen memory, and contact constraints execute deterministically; the visual sim-to-real gap is closed separately downstream.</div>'
-      }
-    ];
+    // Three clean spacious vertical cards (width=548 each, gap=46)
+    var cw = 548, gap = 46, yTop = 232, ch = 786;
 
-    rows.forEach(function (r) {
-      var g = el('g', {}, svg);
-      var bx0 = 100, bw = 1720, bh = 208;
-      el('rect', {
-        x: bx0, y: r.y, width: bw, height: bh, rx: 10,
-        fill: r.code ? BLUE_TINT : SURFACE,
-        stroke: r.code ? BLUE : GHOST, 'stroke-width': r.code ? 2.4 : 1.6
-      }, g);
+    // --- COLUMN 1: IMPLICIT VISUAL LOSS ---
+    (function () {
+      var x = 84, g = el('g', {}, svg);
+      el('rect', { x: x, y: yTop, width: cw, height: ch, rx: 14, fill: SURFACE, stroke: GHOST, 'stroke-width': 2.2 }, g);
+      mono({ x: x + 36, y: yTop + 56, 'font-size': 25, 'font-weight': 600, fill: RED, text: '01 · VISUAL LOSS ONLY' }, g);
+      el('text', { x: x + 36, y: yTop + 106, 'font-family': SANS, 'font-size': 34, 'font-weight': 700, fill: INK, text: 'Implicit Control' }, g);
 
-      mono({ x: bx0 + 32, y: r.y + 42, 'font-size': 19, 'font-weight': 600, fill: r.code ? BLUE_DARK : INK, text: r.title }, g);
-      el('text', { x: bx0 + 32, y: r.y + 78, 'font-family': SANS, 'font-size': 21, fill: DIM, text: r.desc }, g);
+      // Visual stack bar (tall grey redundancy + tiny red control sliver)
+      var bx = x + 36, bw = cw - 72, by = yTop + 146, bh = 468;
+      var visH = 400, ctrlH = bh - visH - 12;
+      el('rect', { x: bx, y: by, width: bw, height: visH, rx: 10, fill: '#E8EAED', stroke: '#BDC1C6', 'stroke-width': 2 }, g);
+      el('text', { x: bx + bw / 2, y: by + 178, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 34, 'font-weight': 700, fill: INK2, text: 'Visual Redundancy' }, g);
+      mono({ x: bx + bw / 2, y: by + 226, 'text-anchor': 'middle', 'font-size': 24, fill: DIM, text: 'backgrounds · lighting · texture' }, g);
 
-      // Status pill right
-      var pillW = r.badge.length * 11.4 + 34;
-      el('rect', { x: bx0 + bw - 30 - pillW, y: r.y + 22, width: pillW, height: 38, rx: 19, fill: r.bg, stroke: r.col, 'stroke-width': 1.5 }, g);
-      mono({ x: bx0 + bw - 30 - pillW / 2, y: r.y + 47, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 600, fill: r.col, text: r.badge }, g);
+      el('rect', { x: bx, y: by + visH + 12, width: bw, height: ctrlH, rx: 10, fill: RED_SOFT, stroke: RED, 'stroke-width': 2.8 }, g);
+      mono({ x: bx + bw / 2, y: by + visH + 12 + 37, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 700, fill: RED, text: 'WEAK CONTROL SIGNAL' }, g);
 
-      // Capacity bar
-      var barX = bx0 + 32, barY = r.y + 114, barW = bw - 64, barH = 64;
-      if (!r.code) {
-        var vw = Math.round(barW * r.vf);
-        var cw = barW - vw;
-        el('rect', { x: barX, y: barY, width: vw, height: barH, rx: 8, fill: '#E8EAED', stroke: GHOST, 'stroke-width': 1.5 }, g);
-        mono({ x: barX + 24, y: barY + 39, 'font-size': 18, fill: INK2, text: 'VISUAL REDUNDANCY: backgrounds · shadows · lighting · textures' }, g);
+      // Verdict pill at bottom
+      el('rect', { x: bx, y: yTop + ch - 118, width: bw, height: 76, rx: 10, fill: RED_SOFT }, g);
+      el('text', { x: bx + bw / 2, y: yTop + ch - 70, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 28, 'font-weight': 600, fill: RED, text: 'Drowned by pixel gradient' }, g);
 
-        el('rect', { x: barX + vw, y: barY, width: cw, height: barH, rx: 8, fill: r.bg, stroke: r.col, 'stroke-width': 2.2 }, g);
-        mono({
-          x: barX + vw + cw / 2, y: barY + 39, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 600, fill: r.col,
-          text: r.vf > 0.8 ? 'WEAK CTRL' : 'AUXILIARY CTRL (PATCH)'
-        }, g);
-      } else {
-        var w1 = Math.round(barW * 0.56);
-        var w2 = barW - w1 - 24;
-        el('rect', { x: barX, y: barY, width: w1, height: barH, rx: 8, fill: BLUE, stroke: BLUE_DARK, 'stroke-width': 2.2 }, g);
-        mono({ x: barX + 28, y: barY + 39, 'font-size': 18, 'font-weight': 600, fill: '#FFFFFF', text: 'EXPLICIT CONTROL: executable state + unified physics' }, g);
+      bindHover(g, tip, '<b>01 · Standard Conditioned Video</b><div class="nt-sub">A single visual velocity/reconstruction loss allocates almost all capacity to high-entropy pixel variance, starving low-dimensional action channels.</div>');
+    })();
 
-        el('rect', { x: barX + w1 + 24, y: barY, width: w2, height: barH, rx: 8, fill: '#FFFFFF', stroke: BLUE, 'stroke-width': 2.2 }, g);
-        mono({ x: barX + w1 + 50, y: barY + 39, 'font-size': 17, 'font-weight': 600, fill: BLUE_DARK, text: 'DOWNSTREAM RENDERER (sim-to-real gap shrinking)' }, g);
-      }
+    // --- COLUMN 2: AUXILIARY CONTROL PATCH ---
+    (function () {
+      var x = 84 + cw + gap, g = el('g', {}, svg);
+      el('rect', { x: x, y: yTop, width: cw, height: ch, rx: 14, fill: SURFACE, stroke: GHOST, 'stroke-width': 2.2 }, g);
+      mono({ x: x + 36, y: yTop + 56, 'font-size': 25, 'font-weight': 600, fill: AMBER, text: '02 · + EXTRA CONTROL LOSS' }, g);
+      el('text', { x: x + 36, y: yTop + 106, 'font-family': SANS, 'font-size': 34, 'font-weight': 700, fill: INK, text: 'Patched Objective' }, g);
 
-      bindHover(g, tip, r.tip);
-    });
+      var bx = x + 36, bw = cw - 72, by = yTop + 146, bh = 468;
+      var visH = 318, ctrlH = bh - visH - 12;
+      el('rect', { x: bx, y: by, width: bw, height: visH, rx: 10, fill: '#E8EAED', stroke: '#BDC1C6', 'stroke-width': 2 }, g);
+      el('text', { x: bx + bw / 2, y: by + 148, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 34, 'font-weight': 700, fill: INK2, text: 'Visual Redundancy' }, g);
+      mono({ x: bx + bw / 2, y: by + 194, 'text-anchor': 'middle', 'font-size': 24, fill: DIM, text: 'still dominates backbone prior' }, g);
+
+      el('rect', { x: bx, y: by + visH + 12, width: bw, height: ctrlH, rx: 10, fill: AMBER_SOFT, stroke: AMBER, 'stroke-width': 2.8 }, g);
+      el('text', { x: bx + bw / 2, y: by + visH + 12 + 64, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 30, 'font-weight': 700, fill: AMBER, text: 'Auxiliary Control' }, g);
+      mono({ x: bx + bw / 2, y: by + visH + 12 + 104, 'text-anchor': 'middle', 'font-size': 22, fill: AMBER, text: 'spatial maps · region weights' }, g);
+
+      el('rect', { x: bx, y: yTop + ch - 118, width: bw, height: 76, rx: 10, fill: AMBER_SOFT }, g);
+      el('text', { x: bx + bw / 2, y: yTop + ch - 70, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 28, 'font-weight': 600, fill: AMBER, text: 'Helps, yet decays on distill' }, g);
+
+      bindHover(g, tip, '<b>02 · Auxiliary Supervision (Patch)</b><div class="nt-sub">Spatial projections and region-weighted losses improve alignment, but still fight the probabilistic video prior and fade quickly under few-step distillation.</div>');
+    })();
+
+    // --- COLUMN 3: CODE VIDEO / CODE WORLD MODEL ---
+    (function () {
+      var x = 84 + 2 * (cw + gap), g = el('g', {}, svg);
+      el('rect', { x: x, y: yTop, width: cw, height: ch, rx: 14, fill: BLUE_TINT, stroke: BLUE, 'stroke-width': 3 }, g);
+      mono({ x: x + 36, y: yTop + 56, 'font-size': 25, 'font-weight': 600, fill: BLUE_DARK, text: '03 · CODE VIDEO / CODE WM' }, g);
+      el('text', { x: x + 36, y: yTop + 106, 'font-family': SANS, 'font-size': 34, 'font-weight': 700, fill: INK, text: 'Decoupled Root Fix' }, g);
+
+      var bx = x + 36, bw = cw - 72, by = yTop + 146;
+      // Top decoupled block: Code + Physics (Blue)
+      el('rect', { x: bx, y: by, width: bw, height: 224, rx: 10, fill: BLUE, stroke: BLUE_DARK, 'stroke-width': 2.6 }, g);
+      mono({ x: bx + bw / 2, y: by + 56, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 600, fill: '#D3E3FD', text: 'AUTHORITATIVE ENGINE' }, g);
+      el('text', { x: bx + bw / 2, y: by + 114, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 36, 'font-weight': 700, fill: '#FFFFFF', text: 'Code + Physics' }, g);
+      mono({ x: bx + bw / 2, y: by + 164, 'text-anchor': 'middle', 'font-size': 23, fill: '#E8F0FE', text: 'exact control · memory · asserts' }, g);
+
+      // Crisp downward connector
+      el('line', { x1: bx + bw / 2, y1: by + 224, x2: bx + bw / 2, y2: by + 276, stroke: BLUE, 'stroke-width': 3.5, 'marker-end': 'url(#arrSupB)' }, g);
+
+      // Bottom decoupled block: Downstream Renderer (White + Blue border)
+      el('rect', { x: bx, y: by + 286, width: bw, height: 182, rx: 10, fill: '#FFFFFF', stroke: BLUE, 'stroke-width': 2.6 }, g);
+      mono({ x: bx + bw / 2, y: by + 334, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 600, fill: DIM, text: 'STRICTLY DOWNSTREAM' }, g);
+      el('text', { x: bx + bw / 2, y: by + 388, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 34, 'font-weight': 700, fill: INK, text: 'Visual Renderer' }, g);
+      mono({ x: bx + bw / 2, y: by + 432, 'text-anchor': 'middle', 'font-size': 22, fill: BLUE_DARK, text: 'sim-to-real gap shrinking ↓' }, g);
+
+      // Verdict pill at bottom
+      el('rect', { x: bx, y: yTop + ch - 118, width: bw, height: 76, rx: 10, fill: '#FFFFFF', stroke: BLUE_LIGHT, 'stroke-width': 2 }, g);
+      el('text', { x: bx + bw / 2, y: yTop + ch - 70, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 28, 'font-weight': 700, fill: BLUE_DARK, text: 'Deterministic · Verifiable' }, g);
+
+      bindHover(g, tip, '<b>03 · Code Video &amp; Code World Model</b><div class="nt-sub">Control never competes with pixel gradients. Executable state and physics guarantee obedience; rendering improves independently downstream.</div>');
+    })();
   }
 
   /* ======================================================================
-     POSTER 2: Compact Empirical Boundary (Distillation Decay + SFT Dose Ceiling)
+     POSTER 2: Empirical Boundary (Enlarged High-Legibility Fonts!)
      ====================================================================== */
   function buildEmpiricalBrief() {
     var fig = document.getElementById('fig-empirical');
@@ -158,32 +179,32 @@
     var tip = makeTip(fig);
 
     el('text', {
-      x: 100, y: 104, 'font-family': SANS, 'font-size': 44, 'font-weight': 600, fill: INK,
+      x: 90, y: 100, 'font-family': SANS, 'font-size': 50, 'font-weight': 700, fill: INK,
       text: 'Where conditioned video caps out in practice'
     }, svg);
     el('text', {
-      x: 100, y: 150, 'font-family': SANS, 'font-size': 21, fill: DIM,
-      text: 'Representative diagnostics (Echo-RoboWorld): distilled control collapses below gate; closed-loop SFT hits a dose ceiling'
+      x: 90, y: 152, 'font-family': SANS, 'font-size': 27, fill: DIM,
+      text: 'Distilled control collapses below gate (left); closed-loop SFT hits a dose ceiling (right)'
     }, svg);
 
     // ---- LEFT PANEL: Few-Step Distillation Action Response ----
-    var L1 = 150, R1 = 870, T1 = 260, B1 = 910;
-    mono({ x: L1, y: T1 - 30, 'font-size': 19, fill: RED, 'font-weight': 600, text: 'A · DISTILLED COUNTERFACTUAL RESPONSE (Δ dB)' }, svg);
-    el('rect', { x: L1, y: T1, width: R1 - L1, height: B1 - T1, fill: 'none', stroke: GHOST, 'stroke-width': 1.4 }, svg);
+    var L1 = 156, R1 = 876, T1 = 270, B1 = 895;
+    mono({ x: L1, y: T1 - 32, 'font-size': 24, fill: RED, 'font-weight': 600, text: 'A · DISTILLED CONTROL (Δ dB)' }, svg);
+    el('rect', { x: L1, y: T1, width: R1 - L1, height: B1 - T1, fill: 'none', stroke: GHOST, 'stroke-width': 1.8 }, svg);
 
     var y1Min = -0.15, y1Max = 0.60;
     var Y1 = function (v) { return B1 - ((v - y1Min) / (y1Max - y1Min)) * (B1 - T1); };
-    [-0.1, 0.0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach(function (v) {
+    [-0.1, 0.0, 0.2, 0.4, 0.5].forEach(function (v) {
       var y = Y1(v);
       el('line', {
         x1: L1, y1: y, x2: R1, y2: y,
         stroke: v === 0 ? INK : (v === 0.5 ? RED : GRID),
-        'stroke-width': v === 0 ? 2.2 : (v === 0.5 ? 2.4 : 1.3),
-        'stroke-dasharray': v === 0.5 ? '10 7' : ''
+        'stroke-width': v === 0 ? 2.6 : (v === 0.5 ? 2.8 : 1.5),
+        'stroke-dasharray': v === 0.5 ? '11 7' : ''
       }, svg);
-      mono({ x: L1 - 16, y: y + 7, 'text-anchor': 'end', 'font-size': 19, fill: v === 0.5 ? RED : (v === 0 ? INK : DIM), text: (v > 0 ? '+' : '') + v.toFixed(1) }, svg);
+      mono({ x: L1 - 18, y: y + 8, 'text-anchor': 'end', 'font-size': 24, fill: v === 0.5 ? RED : (v === 0 ? INK : DIM), text: (v > 0 ? '+' : '') + v.toFixed(1) }, svg);
     });
-    mono({ x: R1 - 12, y: Y1(0.5) - 14, 'text-anchor': 'end', 'font-size': 18, 'font-weight': 600, fill: RED, text: 'CONTROL GATE (+0.50 dB)' }, svg);
+    mono({ x: R1 - 14, y: Y1(0.5) - 16, 'text-anchor': 'end', 'font-size': 23, 'font-weight': 700, fill: RED, text: 'GATE +0.50 dB' }, svg);
 
     var students = [
       { lbl: 'VSA 16s', val: 0.056, note: '16-step distilled student reaches only +0.056 dB—far below the +0.50 dB counterfactual control gate.' },
@@ -196,30 +217,29 @@
     students.forEach(function (s, i) {
       var cx = L1 + s1 * (i + 0.5);
       var top = s.val >= 0 ? Y1(s.val) : y1z;
-      var h = Math.max(5, Math.abs(Y1(s.val) - y1z));
-      var r = el('rect', { x: cx - 44, y: top, width: 88, height: h, fill: s.val >= 0 ? BLUE_TINT : RED_SOFT, stroke: s.val >= 0 ? BLUE : RED, 'stroke-width': 2.2 }, svg);
-      mono({ x: cx, y: B1 + 42, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 600, fill: INK, text: s.lbl }, svg);
-      mono({ x: cx, y: s.val >= 0 ? top - 14 : top + h + 26, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 600, fill: s.val >= 0 ? BLUE_DARK : RED, text: (s.val >= 0 ? '+' : '') + s.val.toFixed(3) }, svg);
+      var h = Math.max(6, Math.abs(Y1(s.val) - y1z));
+      var r = el('rect', { x: cx - 48, y: top, width: 96, height: h, fill: s.val >= 0 ? BLUE_TINT : RED_SOFT, stroke: s.val >= 0 ? BLUE : RED, 'stroke-width': 2.6 }, svg);
+      mono({ x: cx, y: B1 + 48, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 600, fill: INK, text: s.lbl }, svg);
+      mono({ x: cx, y: s.val >= 0 ? top - 16 : top + h + 30, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 700, fill: s.val >= 0 ? BLUE_DARK : RED, text: (s.val >= 0 ? '+' : '') + s.val.toFixed(3) }, svg);
       bindHover(r, tip, '<b>' + s.lbl + ' Student</b>True vs. Stationary Δ: ' + (s.val >= 0 ? '+' : '') + s.val.toFixed(3) + ' dB<div class="nt-sub">' + s.note + '</div>');
     });
 
     // ---- RIGHT PANEL: Closed-Loop SFT Dose Ceiling ----
-    var L2 = 1040, R2 = 1820, T2 = 260, B2 = 910;
-    mono({ x: L2, y: T2 - 30, 'font-size': 19, fill: BLUE_DARK, 'font-weight': 600, text: 'B · CLOSED-LOOP SFT DOSE CEILING (ELO Δ)' }, svg);
-    el('rect', { x: L2, y: T2, width: R2 - L2, height: B2 - T2, fill: 'none', stroke: GHOST, 'stroke-width': 1.4 }, svg);
+    var L2 = 1046, R2 = 1830, T2 = 270, B2 = 895;
+    mono({ x: L2, y: T2 - 32, 'font-size': 24, fill: BLUE_DARK, 'font-weight': 600, text: 'B · CLOSED-LOOP SFT (ELO Δ)' }, svg);
+    el('rect', { x: L2, y: T2, width: R2 - L2, height: B2 - T2, fill: 'none', stroke: GHOST, 'stroke-width': 1.8 }, svg);
 
-    // Compact legend top-right of panel B
-    el('rect', { x: R2 - 340, y: T2 - 44, width: 16, height: 16, fill: BLUE, stroke: INK, 'stroke-width': 1.5 }, svg);
-    mono({ x: R2 - 316, y: T2 - 30, 'font-size': 16, fill: INK, text: 'CLEAN' }, svg);
-    el('rect', { x: R2 - 220, y: T2 - 44, width: 16, height: 16, fill: BLUE_LIGHT, stroke: INK, 'stroke-width': 1.5 }, svg);
-    mono({ x: R2 - 196, y: T2 - 30, 'font-size': 16, fill: INK, text: 'RANDOMIZED' }, svg);
+    el('rect', { x: R2 - 375, y: T2 - 50, width: 20, height: 20, fill: BLUE, stroke: INK, 'stroke-width': 1.8 }, svg);
+    mono({ x: R2 - 346, y: T2 - 32, 'font-size': 21, fill: INK, text: 'CLEAN' }, svg);
+    el('rect', { x: R2 - 220, y: T2 - 50, width: 20, height: 20, fill: BLUE_LIGHT, stroke: INK, 'stroke-width': 1.8 }, svg);
+    mono({ x: R2 - 191, y: T2 - 32, 'font-size': 21, fill: INK, text: 'RANDOMIZED' }, svg);
 
     var y2Min = -160, y2Max = 260;
     var Y2 = function (v) { return B2 - ((v - y2Min) / (y2Max - y2Min)) * (B2 - T2); };
-    [-150, -100, -50, 0, 50, 100, 150, 200, 250].forEach(function (v) {
+    [-100, 0, 100, 200].forEach(function (v) {
       var y = Y2(v);
-      el('line', { x1: L2, y1: y, x2: R2, y2: y, stroke: v === 0 ? INK : GRID, 'stroke-width': v === 0 ? 2.2 : 1.3 }, svg);
-      mono({ x: L2 - 16, y: y + 7, 'text-anchor': 'end', 'font-size': 19, fill: v === 0 ? INK : DIM, text: (v > 0 ? '+' : '') + v }, svg);
+      el('line', { x1: L2, y1: y, x2: R2, y2: y, stroke: v === 0 ? INK : GRID, 'stroke-width': v === 0 ? 2.6 : 1.5 }, svg);
+      mono({ x: L2 - 18, y: y + 8, 'text-anchor': 'end', 'font-size': 24, fill: v === 0 ? INK : DIM, text: (v > 0 ? '+' : '') + v }, svg);
     });
 
     var doses = [
@@ -232,25 +252,25 @@
     var y2z = Y2(0);
     doses.forEach(function (d, i) {
       var cx = L2 + s2 * (i + 0.5);
-      mono({ x: cx, y: B2 + 42, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 600, fill: INK, text: d.q }, svg);
+      mono({ x: cx, y: B2 + 48, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 700, fill: INK, text: d.q }, svg);
 
       var cTop = d.clean >= 0 ? Y2(d.clean) : y2z;
       var cH = Math.abs(Y2(d.clean) - y2z);
-      var cBar = el('rect', { x: cx - 58, y: cTop, width: 52, height: cH, fill: d.clean >= 0 ? BLUE : RED_SOFT, stroke: d.clean >= 0 ? INK : RED, 'stroke-width': 2 }, svg);
-      mono({ x: cx - 32, y: d.clean >= 0 ? cTop - 12 : cTop + cH + 24, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 600, fill: d.clean >= 0 ? BLUE_DARK : RED, text: (d.clean > 0 ? '+' : '') + d.clean }, svg);
+      var cBar = el('rect', { x: cx - 64, y: cTop, width: 58, height: cH, fill: d.clean >= 0 ? BLUE : RED_SOFT, stroke: d.clean >= 0 ? INK : RED, 'stroke-width': 2.4 }, svg);
+      mono({ x: cx - 35, y: d.clean >= 0 ? cTop - 16 : cTop + cH + 30, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 700, fill: d.clean >= 0 ? BLUE_DARK : RED, text: (d.clean > 0 ? '+' : '') + d.clean }, svg);
       bindHover(cBar, tip, '<b>' + d.q + ' Synthetic Quota · Clean</b>Elo Δ: ' + (d.clean > 0 ? '+' : '') + d.clean + '<div class="nt-sub">' + d.note + '</div>');
 
       var rTop = Y2(d.rand);
-      var rBar = el('rect', { x: cx + 6, y: rTop, width: 52, height: y2z - rTop, fill: BLUE_LIGHT, stroke: INK, 'stroke-width': 2 }, svg);
-      mono({ x: cx + 32, y: rTop - 12, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 600, fill: INK, text: '+' + d.rand }, svg);
+      var rBar = el('rect', { x: cx + 6, y: rTop, width: 58, height: y2z - rTop, fill: BLUE_LIGHT, stroke: INK, 'stroke-width': 2.4 }, svg);
+      mono({ x: cx + 35, y: rTop - 16, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 700, fill: INK, text: '+' + d.rand }, svg);
       bindHover(rBar, tip, '<b>' + d.q + ' Synthetic Quota · Randomized</b>Elo Δ: +' + d.rand + '<div class="nt-sub">' + d.note + '</div>');
     });
-    mono({ x: (L2 + R2) / 2, y: B2 + 88, 'text-anchor': 'middle', 'font-size': 18, text: 'SYNTHETIC VIEW SUBSTITUTION QUOTA' }, svg);
-    mono({ x: (L1 + R1) / 2, y: B1 + 88, 'text-anchor': 'middle', 'font-size': 18, text: 'FEW-STEP DISTILLED GENERATORS' }, svg);
+    mono({ x: (L1 + R1) / 2, y: B1 + 104, 'text-anchor': 'middle', 'font-size': 22, text: 'FEW-STEP DISTILLED GENERATORS' }, svg);
+    mono({ x: (L2 + R2) / 2, y: B2 + 104, 'text-anchor': 'middle', 'font-size': 22, text: 'SYNTHETIC VIEW SUBSTITUTION QUOTA' }, svg);
   }
 
   /* ======================================================================
-     POSTER 3: Three-Layer Hybrid Architecture (Pure Field-Level Blue Poster)
+     POSTER 3: Three-Layer Hybrid Architecture (Enlarged Crisp Typography!)
      ====================================================================== */
   function buildArchPoster() {
     var fig = document.getElementById('fig-hybrid-arch');
@@ -259,62 +279,62 @@
     var tip = makeTip(fig);
 
     var defs = el('defs', {}, svg);
-    var mk = el('marker', { id: 'arrBlue', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    var mk = el('marker', { id: 'arrBlue', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto-start-reverse' }, defs);
     el('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: BLUE }, mk);
-    var mk2 = el('marker', { id: 'arrInk', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+    var mk2 = el('marker', { id: 'arrInk', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto-start-reverse' }, defs);
     el('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: INK }, mk2);
 
     el('text', {
-      x: 90, y: 92, 'font-family': SANS, 'font-size': 42, 'font-weight': 600, fill: INK,
-      text: 'The hybrid stack: code for control, rendering for appearance'
+      x: 84, y: 98, 'font-family': SANS, 'font-size': 50, 'font-weight': 700, fill: INK,
+      text: 'Hybrid stack: code for control, rendering for pixels'
     }, svg);
 
     var layers = [
       {
-        y: 155, fill: BLUE_TINT, stroke: BLUE, k: 'LAYER 01 · INSTRUCTION FOLLOWING & AUTHORING',
+        y: 162, fill: BLUE_TINT, stroke: BLUE, k: '01 · INSTRUCTION FOLLOWING',
         title: 'LLM / VLM Coding Agent',
-        desc: 'Scene graphs · procedural task rules · counterfactual tests · executable assertions',
-        refs: 'WorldCoder · Code WM 1/2 · Programmable WM',
+        desc: 'Scene graphs · task rules · assertions',
+        refs: 'WorldCoder · Code WM · PWM',
         tip: '<b>Layer 01 · Code Authoring</b>Solves Instruction Following.<div class="nt-sub">Natural-language instructions compile into inspectable programs, persistent off-screen state, and verifiable assertions rather than soft text conditioning.</div>'
       },
       {
-        y: 365, fill: '#FFFFFF', stroke: INK, k: 'LAYER 02 · DETERMINISTIC CONTROL & CAUSALITY',
-        title: 'Explicit State & Real-to-Sim Physics Engine',
-        desc: 'Unified rigid + deformable friction solvers · exact 3D contact · zero prior drift',
+        y: 392, fill: '#FFFFFF', stroke: INK, k: '02 · DETERMINISTIC CONTROL',
+        title: 'Explicit State & Real-to-Sim Physics',
+        desc: 'Rigid + deformable contact · zero drift',
         refs: 'Narcissus · WorldMirror',
         tip: '<b>Layer 02 · Explicit Physics & Real-to-Sim</b>Solves Control.<div class="nt-sub">Decouples fast rigid/soft contact physics from optics so commands execute deterministically and contact failures are physically diagnosable.</div>'
       },
       {
-        y: 575, fill: '#F8F9FA', stroke: '#8AB4F8', k: 'LAYER 03 · VISUAL REALISM (SIM-TO-REAL GAP SHRINKING ↓)',
-        title: 'Path Tracing, 3DGS & State-Conditioned Video Priors',
-        desc: 'Photorealistic lighting · open-world textures · camera optics conditioned strictly on ground-truth state',
-        refs: 'Path Tracing · 3DGS · Video Renderers',
+        y: 622, fill: '#F8F9FA', stroke: '#8AB4F8', k: '03 · VISUAL REALISM (GAP SHRINKING ↓)',
+        title: 'Path Tracing, 3DGS & Video Renderers',
+        desc: 'Optics & textures conditioned on exact 3D state',
+        refs: 'Path Tracing · 3DGS · Video',
         tip: '<b>Layer 03 · Visual Skin</b>Captures Realism without Faking Physics.<div class="nt-sub">Today’s sim-to-real visual gap is closing rapidly every quarter via neural relighting, path tracing, and state-conditioned video renderers.</div>'
       }
     ];
 
     layers.forEach(function (L, i) {
       var g = el('g', {}, svg);
-      el('rect', { x: 90, y: L.y, width: 1410, height: 152, rx: 10, fill: L.fill, stroke: L.stroke, 'stroke-width': 2.4 }, g);
-      mono({ x: 132, y: L.y + 42, 'font-size': 18, 'font-weight': 600, fill: i === 2 ? DIM : BLUE_DARK, text: L.k }, g);
-      el('text', { x: 132, y: L.y + 92, 'font-family': SANS, 'font-size': 32, 'font-weight': 600, fill: INK, text: L.title }, g);
-      el('text', { x: 132, y: L.y + 128, 'font-family': SANS, 'font-size': 21, fill: DIM, text: L.desc }, g);
-      mono({ x: 1460, y: L.y + 84, 'text-anchor': 'end', 'font-size': 18, fill: BLUE_DARK, 'font-weight': 600, text: L.refs }, g);
+      el('rect', { x: 84, y: L.y, width: 1380, height: 170, rx: 12, fill: L.fill, stroke: L.stroke, 'stroke-width': 2.8 }, g);
+      mono({ x: 126, y: L.y + 46, 'font-size': 23, 'font-weight': 700, fill: i === 2 ? DIM : BLUE_DARK, text: L.k }, g);
+      el('text', { x: 126, y: L.y + 102, 'font-family': SANS, 'font-size': 38, 'font-weight': 700, fill: INK, text: L.title }, g);
+      el('text', { x: 126, y: L.y + 144, 'font-family': SANS, 'font-size': 26, fill: DIM, text: L.desc }, g);
+      mono({ x: 1424, y: L.y + 96, 'text-anchor': 'end', 'font-size': 23, fill: BLUE_DARK, 'font-weight': 600, text: L.refs }, g);
       bindHover(g, tip, L.tip);
 
       if (i < 2) {
-        el('line', { x1: 795, y1: L.y + 152, x2: 795, y2: L.y + 206, stroke: INK, 'stroke-width': 2.5, 'marker-end': 'url(#arrInk)' }, svg);
+        el('line', { x1: 774, y1: L.y + 170, x2: 774, y2: L.y + 220, stroke: INK, 'stroke-width': 3, 'marker-end': 'url(#arrInk)' }, svg);
       }
     });
 
     el('path', {
-      d: 'M 1500,441 L 1665,441 L 1665,231 L 1514,231',
-      fill: 'none', stroke: BLUE, 'stroke-width': 2.8, 'stroke-dasharray': '10 7', 'marker-end': 'url(#arrBlue)'
+      d: 'M 1464,477 L 1665,477 L 1665,247 L 1480,247',
+      fill: 'none', stroke: BLUE, 'stroke-width': 3.2, 'stroke-dasharray': '12 8', 'marker-end': 'url(#arrBlue)'
     }, svg);
     var fb = el('g', {}, svg);
-    el('rect', { x: 1545, y: 292, width: 245, height: 92, rx: 8, fill: '#FFFFFF', stroke: BLUE, 'stroke-width': 2 }, fb);
-    mono({ x: 1668, y: 332, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 600, fill: BLUE_DARK, text: 'REAL-FEEDBACK' }, fb);
-    mono({ x: 1668, y: 360, 'text-anchor': 'middle', 'font-size': 18, fill: DIM, text: 'CALIBRATION' }, fb);
+    el('rect', { x: 1518, y: 310, width: 298, height: 108, rx: 10, fill: '#FFFFFF', stroke: BLUE, 'stroke-width': 2.4 }, fb);
+    mono({ x: 1667, y: 356, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 700, fill: BLUE_DARK, text: 'REAL-FEEDBACK' }, fb);
+    mono({ x: 1667, y: 392, 'text-anchor': 'middle', 'font-size': 23, fill: DIM, text: 'CALIBRATION' }, fb);
     bindHover(fb, tip, '<b>Closed-Loop Real-Feedback Calibration</b><div class="nt-sub">Hardware discrepancies patch code rules, friction parameters, and scene state directly—closing the sim-to-real evolution loop.</div>');
   }
 
