@@ -8,6 +8,7 @@
     setupFailures();
     setupBib();
     setupToc();
+    setupViews();
   });
 })();
 
@@ -89,4 +90,33 @@ function setupToc() {
   }
   document.addEventListener('scroll', sync, { passive: true });
   sync();
+}
+
+function setupViews() {
+  var nodes = document.querySelectorAll('[data-views]');
+  if (!nodes.length) return;
+  var byKey = {};
+  nodes.forEach(function (el) {
+    var key = el.getAttribute('data-views-key') || 'control-last-bullet';
+    if (!byKey[key]) byKey[key] = { nodes: [], hit: false };
+    byKey[key].nodes.push(el);
+    if (el.getAttribute('data-views') === 'hit') byKey[key].hit = true;
+  });
+  Object.keys(byKey).forEach(function (key) {
+    var group = byKey[key];
+    var sessionKey = 'blog-views-' + key + '-viewed';
+    var endpoint = group.hit && !sessionStorage.getItem(sessionKey) ? 'hit' : 'get';
+    fetch('https://abacus.jasoncameron.dev/' + endpoint + '/waynejin0918/' + encodeURIComponent(key))
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (typeof data.value !== 'number') return;
+        if (endpoint === 'hit') sessionStorage.setItem(sessionKey, '1');
+        var text = String(data.value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        group.nodes.forEach(function (el) {
+          var label = el.getAttribute('data-views-label');
+          el.textContent = label ? text + ' ' + label : text;
+        });
+      })
+      .catch(function () {});
+  });
 }
