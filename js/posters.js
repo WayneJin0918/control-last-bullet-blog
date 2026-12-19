@@ -134,20 +134,21 @@
     // Carefully spaced zero-collision paper coordinates
     var papers = [
       // Wave 1 (Grey)
-      { name: 'Visual Foresight (2018)', u: 0.16, v: 0.27, w: 1, dx: 20, dy: 8, note: 'Early pixel-space action-conditioned robot video prediction; blurs over multi-second horizons.' },
-      { name: 'PlaNet / DreamerV3', u: 0.19, v: 0.64, w: 1, dx: 20, dy: 8, note: 'Action-first recurrent latent dynamics (RSSM) with explicit reward heads; strong control inside compact latents, low visual fidelity.' },
+      { name: 'Visual Foresight (2018)', u: 0.14, v: 0.23, w: 1, dx: 20, dy: 8, note: 'Early pixel-space action-conditioned robot video prediction; blurs over multi-second horizons.' },
+      { name: 'DIAMOND / iVideoGPT', u: 0.30, v: 0.40, w: 1, dx: 20, dy: 8, note: 'Action-first diffusion (DIAMOND, GameNGen) and causal interleaved autoregressive transformers (iVideoGPT); crisp local control inside narrow domains.' },
+      { name: 'PlaNet / DreamerV3', u: 0.16, v: 0.64, w: 1, dx: 20, dy: 8, note: 'Action-first recurrent latent dynamics (RSSM) with explicit reward heads; strong control inside compact latents, low visual fidelity.' },
       // Wave 2 (Red — Conditioned Video)
-      { name: 'DreamGen / Grounded-Dreamer', u: 0.54, v: 0.13, w: 2, dx: 20, dy: 8, note: 'Text-to-video rollouts with post-hoc inverse dynamics (IDM); strong visual diversity, indirect action alignment.' },
-      { name: 'UniSim / Genie', u: 0.54, v: 0.25, w: 2, dx: 20, dy: 8, note: 'Interactive video priors conditioned on text or unsupervised latent actions; high visual plausibility, weak physical precision.' },
-      { name: 'IRASim / Cosmos', u: 0.59, v: 0.37, w: 2, dx: 20, dy: 8, note: 'Pose/action-conditioned video diffusion backbones; crisp video quality, implicit visual loss supervision.' },
-      { name: 'Ctrl-World / DreamDojo', u: 0.86, v: 0.27, w: 2, dx: 0, dy: 34, anc: 'middle', note: 'Multi-view pose or human-video latent action world models; strong embodied priors, contact physics still implicit.' },
-      { name: 'Echo-RoboWorld', u: 0.89, v: 0.42, w: 2, dx: -20, dy: 8, anc: 'end', note: 'Spatial EEF projections + verb-stripped captions; pushes pixel conditioning near its ceiling while still exposing distillation & SFT limits.' },
+      { name: 'DreamGen / Grounded-Dreamer', u: 0.53, v: 0.13, w: 2, dx: 20, dy: 8, note: 'Text-to-video rollouts with post-hoc IDMs or sim-verified synthetic trajectories; strong visual diversity, indirect physical alignment.' },
+      { name: 'UniSim / Genie 1–3', u: 0.53, v: 0.25, w: 2, dx: 20, dy: 8, note: 'Interactive video priors (UniSim, Genie 1–3, Matrix-Game 2.0) scaling to real-time 24–25 FPS streaming; high visual plausibility, soft physical precision.' },
+      { name: 'IRASim / Vid2World / Cosmos', u: 0.55, v: 0.37, w: 2, dx: 20, dy: 8, note: 'Causalized diffusion (Vid2World), 4D geometry (Aether), ray-map/pose action conditioning (IRASim, Cosmos, EnerVerse-AC); sharper motor alignment under visual loss.' },
+      { name: 'Ctrl-World / DreamDojo', u: 0.85, v: 0.25, w: 2, dx: 0, dy: 34, anc: 'middle', note: 'Multi-view pose (Ctrl-World), policy-in-loop eval/RL (WorldGym, World-Gymnast), and human-video latent actions (DreamDojo); contact physics still implicit.' },
+      { name: 'Echo-RoboWorld', u: 0.89, v: 0.43, w: 2, dx: -20, dy: 8, anc: 'end', note: 'Spatial EEF projections + verb-stripped captions; pushes pixel conditioning near its ceiling while still exposing distillation & SFT limits.' },
       // Wave 3 (Blue — Code Video & Code World Models)
-      { name: 'WorldCoder (2024)', u: 0.14, v: 0.84, w: 3, dx: 20, dy: 8, note: 'LLM writes & debugs Python transition/reward programs directly from interaction; exact control & extreme sample efficiency in symbolic worlds.' },
-      { name: 'WorldMirror (2026)', u: 0.53, v: 0.76, w: 3, dx: 20, dy: 8, note: 'Agentic real-to-sim: decomposes in-the-wild robot videos into executable 3D world programs with interactive assets.' },
-      { name: 'Narcissus (2026)', u: 0.75, v: 0.77, w: 3, dx: 20, dy: 8, note: 'Any-video, any-robot real-to-sim twins decoupling unified rigid+deformable physics from path-traced optics with real-feedback calibration.' },
-      { name: 'Programmable WM (2026)', u: 0.53, v: 0.62, w: 3, dx: 20, dy: 8, note: 'Compiles instructions into executable state programs + state-augmented 3D OBBs tracking off-screen objects for video renderers.' },
-      { name: 'Code World Model 1/2', u: 0.75, v: 0.63, w: 3, dx: 20, dy: 8, note: 'Coding agent maintains authoritative world state & rules, compiling proxy videos to steer diffusion renderers up to 30-min rollouts.' }
+      { name: 'WorldCoder / CWM', u: 0.14, v: 0.84, w: 3, dx: 20, dy: 8, note: 'WorldCoder (NeurIPS 2024) & FAIR CWM (2025): LLMs synthesize, execute, and debug transition code directly from interaction traces.' },
+      { name: 'WorldMirror / Code2Worlds', u: 0.525, v: 0.76, w: 3, dx: 18, dy: 8, note: 'Agentic real-to-sim (WorldMirror) & dual-stream 4D code generation with VLM-Motion Critic (Code2Worlds): executable 3D/4D world programs.' },
+      { name: 'Narcissus (2026)', u: 0.76, v: 0.76, w: 3, dx: 18, dy: 8, note: 'Any-video, any-robot real-to-sim twins decoupling unified rigid+deformable physics from path-traced optics with real-feedback calibration.' },
+      { name: 'PWM / Code2World', u: 0.525, v: 0.62, w: 3, dx: 18, dy: 8, note: 'Programmable WM compiles instructions into state-augmented 3D OBBs with off-screen memory; Code2World predicts renderable GUI code via render-aware RL.' },
+      { name: 'Code World Model 1/2', u: 0.76, v: 0.62, w: 3, dx: 18, dy: 8, note: 'Coding agent maintains authoritative world state & rules, compiling proxy videos to steer generative video renderers up to 30-min rollouts.' }
     ];
 
     papers.forEach(function (p) {
@@ -382,36 +383,36 @@
 
     var rows = [
       {
-        y: 264, name: 'WorldCoder', yr: 'NeurIPS 2024',
-        eng: 'Python Transition Code', engSub: 'LLM synthesizes & patches',
+        y: 264, name: 'WorldCoder · CWM', yr: '2024–2025',
+        eng: 'Python Transition Code', engSub: 'LLM writes & runs traces',
         br: 'Symbolic State Dict', brSub: 'No pixel bottleneck',
-        out: 'MCTS / Planner', outSub: 'Exact symbolic rollouts',
+        out: 'MCTS / Execution', outSub: 'Exact symbolic rollouts',
         hl: false,
-        tip: '<b>WorldCoder (Tang et al., 2024)</b><div class="nt-sub">Pioneered model-based LLM agents that write and debug Python environment code from interaction, achieving huge sample efficiency on structured domains.</div>'
+        tip: '<b>WorldCoder (2024) &amp; FAIR CWM (2025)</b><div class="nt-sub">Pioneered code-execution world models: writing &amp; debugging Python transition code from interaction (WorldCoder) and mid-training 32B LLMs on interpreter/Docker traces (CWM).</div>'
       },
       {
         y: 454, name: 'Code World Model 1/2', yr: 'Aug–Nov 2026',
         eng: 'Coding Agent World Brain', engSub: 'Executable rules & events',
         br: 'Structural Proxy Video', brSub: 'Invoker-Render + Prog. Forcing',
-        out: 'Video Diffusion Skin', outSub: '30-min coherent rollouts',
+        out: 'Generative Renderer', outSub: '30-min coherent rollouts',
         hl: false,
-        tip: '<b>Code World Model 1.0 &amp; 2.0 (2026)</b><div class="nt-sub">Separates persistent rule evolution from visual synthesis by compiling executable world state into lightweight structural proxy streams that condition a diffusion renderer.</div>'
+        tip: '<b>Code World Model 1.0 &amp; 2.0 (2026)</b><div class="nt-sub">Separates persistent rule evolution from visual synthesis by compiling executable world state into lightweight structural proxy streams that drive a Tier 3b video renderer.</div>'
       },
       {
-        y: 644, name: 'Programmable WM', yr: 'Sep 2026',
-        eng: 'Compiled State Program', engSub: 'Global & off-screen vars',
-        br: 'State-Augmented 3D OBBs', brSub: 'Spatiotemporal constraints',
-        out: 'Pretrained Video Model', outSub: 'CombatStateBench logic',
+        y: 644, name: 'PWM · Code2World', yr: 'Feb–Sep 2026',
+        eng: 'Compiled State & UI Code', engSub: 'Global & off-screen vars',
+        br: '3D OBBs / Renderable HTML', brSub: 'Spatiotemporal constraints',
+        out: 'Video / Browser Render', outSub: 'CombatStateBench & GUI RL',
         hl: false,
-        tip: '<b>Programmable World Model (2026)</b><div class="nt-sub">Translates natural-language instructions into executable code tracking non-visual &amp; off-screen entity properties via 3D oriented bounding boxes.</div>'
+        tip: '<b>Programmable WM &amp; Code2World (2026)</b><div class="nt-sub">Programmable WM compiles instructions into state-augmented 3D OBBs with off-screen memory; Code2World predicts renderable GUI code via render-aware RL.</div>'
       },
       {
-        y: 834, name: 'WorldMirror / Narcissus', yr: 'Oct–Dec 2026',
-        eng: 'Real-to-Sim 3D Program', engSub: 'Reconstructed from video',
+        y: 834, name: 'WorldMirror · Narcissus', yr: 'ICML–Dec 2026',
+        eng: 'Real-to-Sim 3D/4D Code', engSub: 'Reconstructed (+ Code2Worlds)',
         br: 'Unified Rigid+Soft Solver', brSub: 'Friction · cables · cloth',
         out: 'Path Tracing / 3DGS', outSub: 'Real-feedback calibrated',
         hl: true,
-        tip: '<b>WorldMirror &amp; Narcissus (Late 2026)</b><div class="nt-sub">Reconstruct interactive digital twins directly from ordinary robot videos; Narcissus unifies rigid and deformable friction physics decoupled from path-traced optics for sim-to-real VLA evolution.</div>'
+        tip: '<b>WorldMirror, Code2Worlds &amp; Narcissus (2026)</b><div class="nt-sub">Reconstruct or synthesize interactive 3D/4D world programs; Narcissus unifies rigid and deformable friction physics decoupled from path-traced optics for sim-to-real VLA evolution.</div>'
       }
     ];
 
@@ -477,21 +478,21 @@
         title: 'LLM / VLM Coding Agent',
         desc: 'Scene graphs · task rules · assertions',
         refs: 'WorldCoder · Code WM · PWM',
-        tip: '<b>Layer 01 · Code Authoring</b>Solves Instruction Following.<div class="nt-sub">Natural-language instructions compile into inspectable programs, persistent off-screen state, and verifiable assertions rather than soft text conditioning.</div>'
+        tip: '<b>Layer 01 · Code Authoring</b>Solves Instruction Following.<div class="nt-sub">Natural-language instructions compile into inspectable programs, persistent off-screen state, and verifiable assertions (WorldCoder, CWM, Code WM, Programmable WM, Code2World).</div>'
       },
       {
         y: 392, fill: '#FFFFFF', stroke: INK, k: '02 · DETERMINISTIC CONTROL',
         title: 'Explicit State & Real-to-Sim Physics',
         desc: 'Rigid + deformable contact · zero drift',
-        refs: 'Narcissus · WorldMirror',
+        refs: 'Narcissus · WorldMirror · Code2Worlds',
         tip: '<b>Layer 02 · Explicit Physics &amp; Real-to-Sim</b>Solves Control.<div class="nt-sub">Decouples fast rigid/soft contact physics from optics so commands execute deterministically and contact failures are physically diagnosable.</div>'
       },
       {
-        y: 622, fill: '#F8F9FA', stroke: '#8AB4F8', k: '03 · VISUAL REALISM (GAP SHRINKING ↓)',
-        title: 'Path Tracing, 3DGS & Video Renderers',
-        desc: 'Optics & textures conditioned on exact 3D state',
-        refs: 'Path Tracing · 3DGS · Video',
-        tip: '<b>Layer 03 · Visual Skin</b>Captures Realism without Faking Physics.<div class="nt-sub">Today’s sim-to-real visual gap is closing rapidly every quarter via neural relighting, path tracing, and state-conditioned video renderers.</div>'
+        y: 622, fill: '#F8F9FA', stroke: '#8AB4F8', k: '03 · VISUAL REALISM · TIER 3B RENDERERS (GAP ↓)',
+        title: 'Path Tracing, 3DGS & Generative Renderers',
+        desc: 'Optics & textures conditioned on streamed 3D state',
+        refs: 'Path Tracing · 3DGS · GenRender',
+        tip: '<b>Layer 03 · Conditional Generative Renderer (Tier 3b)</b>Captures Realism without Faking Physics.<div class="nt-sub">Following Xinye Li et al.’s Generative Renderer ladder, video &amp; 3DGS renderers consume streamed external state—closing the sim-to-real visual gap every quarter.</div>'
       }
     ];
 
